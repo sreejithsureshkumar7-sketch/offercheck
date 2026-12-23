@@ -110,7 +110,7 @@ test('health + homepage + security headers + seed sample data', async () => {
   const health = await req('GET', '/api/health');
   assert.equal(health.status, 200);
   assert.equal(health.data.ok, true);
-  assert.equal(health.data.schemaVersion, 2);
+  assert.equal(health.data.schemaVersion, 3);
   const home = await fetch(base + '/');
   assert.equal(home.status, 200);
   assert.match(home.headers.get('content-security-policy'), /default-src 'self'/);

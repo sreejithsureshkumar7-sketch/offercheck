@@ -13,11 +13,22 @@ const auth = require('./lib/auth');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const STATIC_FILES = {
-  '/': { file: 'index.html', type: 'text/html; charset=utf-8' },
-  '/index.html': { file: 'index.html', type: 'text/html; charset=utf-8' },
-  '/app.js': { file: 'app.js', type: 'text/javascript; charset=utf-8' },
-  '/styles.css': { file: 'styles.css', type: 'text/css; charset=utf-8' },
+  '/': { file: 'index.html', type: 'text/html; charset=utf-8', cache: 'no-cache' },
+  '/index.html': { file: 'index.html', type: 'text/html; charset=utf-8', cache: 'no-cache' },
+  '/privacy': { file: 'privacy.html', type: 'text/html; charset=utf-8', cache: 'no-cache' },
+  '/terms': { file: 'terms.html', type: 'text/html; charset=utf-8', cache: 'no-cache' },
+  '/about': { file: 'about.html', type: 'text/html; charset=utf-8', cache: 'no-cache' },
+  '/app.js': { file: 'app.js', type: 'text/javascript; charset=utf-8', cache: 'no-cache' },
+  '/styles.css': { file: 'styles.css', type: 'text/css; charset=utf-8', cache: 'no-cache' },
+  '/sw.js': { file: 'sw.js', type: 'text/javascript; charset=utf-8', cache: 'no-cache' },
+  '/manifest.webmanifest': { file: 'manifest.webmanifest', type: 'application/manifest+json; charset=utf-8', cache: 'public, max-age=3600' },
+  '/icon.svg': { file: 'icon.svg', type: 'image/svg+xml', cache: 'public, max-age=86400' },
+  '/icon-192.png': { file: 'icon-192.png', type: 'image/png', cache: 'public, max-age=86400' },
+  '/icon-512.png': { file: 'icon-512.png', type: 'image/png', cache: 'public, max-age=86400' },
+  '/robots.txt': { file: 'robots.txt', type: 'text/plain; charset=utf-8', cache: 'public, max-age=3600' },
+  '/sitemap.xml': { file: 'sitemap.xml', type: 'application/xml; charset=utf-8', cache: 'public, max-age=3600' },
 };
+const FEEDBACK_KINDS = new Set(['result_wrong', 'helpful', 'suggestion', 'problem', 'other']);
 const MAX_BODY = 32 * 1024;
 const CATEGORIES = new Set(['internship', 'training', 'job', 'course', 'other']);
 const LEVELS = new Set(['fewer', 'verify', 'high', 'very_high']);
@@ -34,11 +45,18 @@ function sendJson(res, status, obj, extraHeaders = {}) {
   res.end(body);
 }
 
-function setSecurityHeaders(res) {
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:");
+function setSecurityHeaders(res, { hsts = false } = {}) {
+  res.setHeader('Content-Security-Policy',
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
+    "connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; " +
+    "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+  if (hsts) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
 }
 
 function readJsonBody(req) {
@@ -124,14 +142,21 @@ async function createServer(options = {}) {
     });
   }
 
-  // Rate limits: general POST + stricter auth attempts (per minute, in-memory).
-  const buckets = { post: [], auth: [] };
-  function rateLimited(kind, limit) {
+  // Rate limits per IP + bucket (per minute, in-memory): one heavy user
+  // cannot block everyone else. IP is used only in memory, never stored.
+  const buckets = new Map();
+  function rateLimited(kind, limit, req) {
+    const ip = String((req && req.socket && req.socket.remoteAddress) || 'unknown');
+    const key = kind + ':' + ip;
     const now = Date.now();
-    const arr = buckets[kind];
-    while (arr.length && now - arr[0] > 60_000) arr.shift();
-    if (arr.length >= limit) return true;
+    let arr = buckets.get(key) || [];
+    arr = arr.filter((t) => now - t <= 60_000);
+    if (arr.length >= limit) { buckets.set(key, arr); return true; }
     arr.push(now);
+    buckets.set(key, arr);
+    if (buckets.size > 5000) { // bound memory on a public host
+      for (const [k, v] of buckets) if (!v.length || now - v[v.length - 1] > 60_000) buckets.delete(k);
+    }
     return false;
   }
 
@@ -149,16 +174,16 @@ async function createServer(options = {}) {
   }
 
   const server = http.createServer(async (req, res) => {
-    setSecurityHeaders(res);
+    setSecurityHeaders(res, { hsts: cookieSecure });
     const url = new URL(req.url, 'http://127.0.0.1');
     const pathname = url.pathname;
     const method = req.method;
 
     try {
       if (method === 'GET' && STATIC_FILES[pathname]) {
-        const { file, type } = STATIC_FILES[pathname];
+        const { file, type, cache } = STATIC_FILES[pathname];
         const content = fs.readFileSync(path.join(PUBLIC_DIR, file));
-        res.writeHead(200, { 'Content-Type': type, 'Content-Length': content.length });
+        res.writeHead(200, { 'Content-Type': type, 'Content-Length': content.length, 'Cache-Control': cache || 'no-cache' });
         res.end(content);
         return;
       }
@@ -196,7 +221,7 @@ async function createServer(options = {}) {
 
       // ---- auth ----
       if (method === 'POST' && pathname === '/api/auth/register') {
-        if (rateLimited('auth', 30)) return sendJson(res, 429, { error: 'Too many attempts. Wait a minute.' });
+        if (rateLimited('auth', 30, req)) return sendJson(res, 429, { error: 'Too many attempts. Wait a minute.' });
         const body = await jsonBody();
         const invalid = validateCredentials(body, { requireName: true });
         if (invalid) return sendJson(res, 400, { error: invalid });
@@ -212,7 +237,7 @@ async function createServer(options = {}) {
       }
 
       if (method === 'POST' && pathname === '/api/auth/login') {
-        if (rateLimited('auth', 30)) return sendJson(res, 429, { error: 'Too many attempts. Wait a minute.' });
+        if (rateLimited('auth', 30, req)) return sendJson(res, 429, { error: 'Too many attempts. Wait a minute.' });
         const body = await jsonBody();
         const invalid = validateCredentials(body);
         if (invalid) return sendJson(res, 400, { error: invalid });
@@ -265,7 +290,7 @@ async function createServer(options = {}) {
 
       // ---- checker ----
       if (method === 'POST' && pathname === '/api/check') {
-        if (rateLimited('post', 120)) return sendJson(res, 429, { error: 'Too many requests. Wait a minute and try again.' });
+        if (rateLimited('check', 120, req)) return sendJson(res, 429, { error: 'Konjam wait pannu — oru nimisham apram try pannu.' });
         const body = await jsonBody();
         const invalid = validateCheckInput(body);
         if (invalid) return sendJson(res, 400, { error: invalid });
@@ -325,6 +350,7 @@ async function createServer(options = {}) {
           user: publicUser,
           history: await db.listChecks(user.id, 100),
           reports: await db.listMyReports(user.id),
+          feedback: await db.listMyFeedback(user.id),
         };
         const body = JSON.stringify(data, null, 2);
         res.writeHead(200, {
@@ -337,7 +363,7 @@ async function createServer(options = {}) {
 
       // ---- reports (public + create) ----
       if (method === 'POST' && pathname === '/api/reports') {
-        if (rateLimited('post', 120)) return sendJson(res, 429, { error: 'Too many requests. Wait a minute and try again.' });
+        if (rateLimited('report', 30, req)) return sendJson(res, 429, { error: 'Konjam wait pannu — oru nimisham apram try pannu.' });
         const body = await jsonBody();
         const invalid = validateCheckInput(body);
         if (invalid) return sendJson(res, 400, { error: invalid });
@@ -391,6 +417,28 @@ async function createServer(options = {}) {
         return sendJson(res, 200, await db.stats({ status: 'approved' }));
       }
 
+      // ---- feedback ("result wrong-a?" + contact/feedback route) ----
+      if (method === 'POST' && pathname === '/api/feedback') {
+        if (rateLimited('feedback', 10, req)) return sendJson(res, 429, { error: 'Konjam wait pannu — oru nimisham apram try pannu.' });
+        const body = await jsonBody();
+        if (!body || typeof body !== 'object') return sendJson(res, 400, { error: 'Request body must be a JSON object.' });
+        if (!FEEDBACK_KINDS.has(body.kind)) return sendJson(res, 400, { error: 'Invalid feedback type.' });
+        if (typeof body.message !== 'string' || !body.message.trim()) return sendJson(res, 400, { error: 'Feedback message podu.' });
+        if (body.message.length > 1000) return sendJson(res, 400, { error: 'Feedback is too long (max 1000 characters).' });
+        let score = null;
+        if (body.score != null) {
+          if (!Number.isInteger(body.score) || body.score < 0 || body.score > 100) return sendJson(res, 400, { error: 'Invalid score.' });
+          score = body.score;
+        }
+        const level = body.level == null ? null : body.level;
+        if (level !== null && !LEVELS.has(level)) return sendJson(res, 400, { error: 'Invalid level.' });
+        const saved = await db.insertFeedback({
+          userId: user ? user.id : null, kind: body.kind,
+          message: body.message.trim(), score, level,
+        });
+        return sendJson(res, 201, { saved: true, feedback: saved, message: 'Feedback save aachu. Nandri!' });
+      }
+
       // ---- admin / moderation ----
       if (method === 'GET' && pathname === '/api/admin/reports') {
         if (!requireAdmin()) return;
@@ -423,6 +471,16 @@ async function createServer(options = {}) {
       if (method === 'GET' && pathname === '/api/admin/users') {
         if (!requireAdmin()) return;
         return sendJson(res, 200, { users: await db.listUsers() });
+      }
+      if (method === 'GET' && pathname === '/api/admin/feedback') {
+        if (!requireAdmin()) return;
+        return sendJson(res, 200, { feedback: await db.listFeedback(url.searchParams.get('limit')) });
+      }
+      const adminFeedbackMatch = pathname.match(/^\/api\/admin\/feedback\/([\w-]+)$/);
+      if (adminFeedbackMatch && method === 'DELETE') {
+        if (!requireAdmin()) return;
+        if (!(await db.deleteFeedback(adminFeedbackMatch[1]))) return sendJson(res, 404, { error: 'Feedback not found.' });
+        return sendJson(res, 200, { ok: true });
       }
       if (method === 'GET' && pathname === '/api/admin/stats') {
         if (!requireAdmin()) return;

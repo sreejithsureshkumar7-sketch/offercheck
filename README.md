@@ -1,6 +1,9 @@
 # OfferCheck — Pay panna munnadi check pannu (by CodeQor)
 
-**Complete project, deploy-ready. Not published/deployed yet — Sreejith (Owner) approval is required before anything goes public.**
+**Live: https://offercheck-codeqor.onrender.com** (deployed by Sreejith himself,
+23 Dec 2026, Neon Postgres + Render free). The real-world upgrade below is
+built + tested locally and is **not pushed/deployed yet** — owner approval
+required before it goes live.
 
 Built 23 December 2026 by Sreejith's Full Stack Developer Company Team
 (Manager: Muse; Project Manager, Research, Audit, Technical, UI/UX Designer,
@@ -70,6 +73,46 @@ It complements his Placement Cell Secretary role and fits as a CodeQor product
 ("OfferCheck by CodeQor"), without becoming another chatbot (Arivu AI) or a
 legal-document tool (LegalEase).
 
+## Real-world upgrade (23 Dec 2026 evening, local — not yet deployed)
+
+Owner: *"Ippa ready panna rendu application vanthu real world use pannura
+maari maathu"*. UI/UX Designer Team designed first (DESIGN.md §12), then
+Frontend/Backend/Database built to it, Testing verified.
+
+- **First open:** 3-step hero (paste → signals → verify), big checker CTA,
+  guest-free trust line, wake-up banner when free hosting is slow
+  ("Server ezhundhukudhu… first open konjam time aagum"), offline banner
+  (checking honestly needs the server), retry for reports/stats.
+- **Trust:** real `/privacy`, `/terms`, `/about` pages (what is/isn't
+  stored, never labels a company a scam, fair to honest paid courses,
+  export/delete account). Feedback form is the contact route — no invented
+  contact email; owner may publish one later.
+- **Shareability:** WhatsApp share + copy summary + native share for the
+  result (summary only, never the pasted message), meta description,
+  Open Graph/Twitter, canonical, favicon + app icons, `robots.txt`
+  (API disallowed), `sitemap.xml`.
+- **PWA:** installable manifest (192/512 PNG + SVG icons, standalone),
+  service-worker offline shell (pages/CSS/JS/icons only — API never
+  cached), install button only when the browser offers it.
+- **Security:** stronger CSP (worker/manifest/connect self,
+  frame-ancestors none), Permissions-Policy, COOP, HSTS in production,
+  per-IP rate limits (auth 30, check 120, report 30, feedback 10 per
+  minute), input size limits incl. feedback (1000 chars, kind allow-list).
+- **Accessibility:** 48px tap targets, 17px body text, visible focus,
+  labels everywhere, result heading focus + aria-live, meter aria,
+  reduced-motion, large-text/zoom-friendly fluid layout.
+- **App value:** 3 samples (incl. OTP/APK critical), "Score eppadi
+  varudhu?" explanation, shareable summary, "Result wrong-a?" + general
+  feedback (redacted, admin review/delete), official verification links
+  (AICTE Internship Portal, MCA, PIB, cybercrime.gov.in, Sanchar Saathi).
+- **Database:** schema **v3**, additive only — new `feedback` table;
+  existing Neon users/reports/checks untouched. Export now includes
+  feedback; account delete anonymises feedback too.
+- **Honest limits:** Render free still sleeps (~15 min idle, first open
+  slow — banner explains it, data safe in Neon). No paid services added.
+  Offline = shell only, checking needs server. Phone visual check is
+  still the owner's; not claimed by the team.
+
 ## Complete feature list
 
 ### Checker (guest + logged-in)
@@ -136,10 +179,14 @@ current-problem-project/
                      DATABASE_URL is set, local SQLite (node:sqlite) otherwise
   lib/auth.js        Backend — scrypt password hashing, session tokens/cookies
   public/index.html  Frontend — all screens (checker, auth, dashboard, admin, reports)
+  public/privacy.html / terms.html / about.html — trust pages
+  public/manifest.webmanifest + sw.js + icon.svg/png — installable PWA shell
+  public/robots.txt + sitemap.xml — SEO
   public/app.js      Frontend — vanilla JS, textContent-only rendering (no innerHTML)
   public/styles.css  Frontend — DESIGN.md tokens as CSS variables, mobile-first
   test/api.test.js   Testing — SQLite suite: logic, API, auth, moderation, CRUD, export
   test/postgres.test.js Testing — Postgres suite via pg-mem (no cloud account needed)
+  test/realworld.test.js Testing — trust pages, PWA/SEO, headers, feedback, rate limit
   render.yaml        Deploy — Render Blueprint (Neon DATABASE_URL via dashboard)
   Dockerfile         Deploy — production image, npm ci --omit=dev
   DEPLOY.md          Deploy — Tanglish Neon + Render free-route guide
@@ -152,7 +199,7 @@ One production dependency: `pg` (Postgres driver for the Neon cloud route).
 Everything else is Node built-ins (`node:http`, `node:sqlite`, `node:crypto`,
 `node:test`, global `fetch`). `pg-mem` is a devDependency for Postgres tests.
 
-## Database schema (v2, migrations run automatically on start)
+## Database schema (v3, migrations run automatically on start)
 
 - `users(id, name, email UNIQUE, password_hash, role user|admin, created_at)`
 - `sessions(id, user_id FK, token_hash UNIQUE, created_at, expires_at)`
@@ -160,8 +207,11 @@ Everything else is Node built-ins (`node:http`, `node:sqlite`, `node:crypto`,
   signals_json, summary, user_id FK NULL, status pending|approved|rejected)`
 - `saved_checks(id, user_id FK, created_at, score, level, level_label,
   signals_json, checklist_json)`
-- `schema_migrations(version, applied_at)` — v1→v2 migration adds
-  `reports.user_id` + `reports.status` to existing databases.
+- `feedback(id, created_at, kind, message, score, level, user_id FK NULL)`
+  — v3, additive; message redacted (emails/phones removed).
+- `schema_migrations(version, applied_at)` — v1→v2 added
+  `reports.user_id` + `reports.status`; v3 adds `feedback`. All additive,
+  existing Neon data keeps working.
 - Seed: 3 clearly-labelled `[Sample]` approved reports only when
   `SEED_SAMPLE_DATA=true` and the DB is empty (production keeps it `false`).
 - Same schema v2 in both dialects; Postgres migration is idempotent
@@ -201,11 +251,14 @@ first start, then register/login normally. Never commit a real `.env`.
 npm test
 ```
 
-Result on 23 Dec 2026: **26 tests, 26 pass, 0 fail** — SQLite suite 20/20
-(`npm run test:sqlite`) + Postgres suite 6/6 (`npm run test:postgres`,
-pg-mem in-process Postgres: schema/seed, register/login/session, save
-check, report pending → admin approve → public, isolation, stats,
-restart persistence, delete account).
+Result on 23 Dec 2026 (real-world upgrade): **34 tests, 34 pass, 0 fail**
+— SQLite suite 20/20 (`npm run test:sqlite`) + Postgres suite 6/6
+(`npm run test:postgres`, pg-mem in-process Postgres) + real-world suite
+8/8 (`npm run test:realworld`: trust pages, share/PWA/SEO files, security
+headers, feedback submit/redact/admin/delete, validation, rate-limit 429).
+Production smoke locally (`NODE_ENV=production`, PORT): health, home,
+privacy/terms/about, manifest, service worker, robots, sitemap, icon all
+200; HSTS + CSP present; guest check scored correctly.
 Covered: scoring logic (incl. critical override, Tanglish negation),
 health/homepage/CSP/seed data, guest check, wrong input (400/413/415),
 cross-site Origin block, register validation + duplicate email, login/logout,
@@ -217,9 +270,8 @@ clamping, SQL-injection-safe search, CSV export, XSS-inert storage,
 no-`innerHTML` + every-button-wired + DESIGN.md/CSS token match, and
 persistence across a real server restart with a file database.
 
-Manual smoke test also passed: server on 127.0.0.1:4173, health OK,
-schema v2, seeded sample stats/reports served, clean shutdown.
-**Not yet verified:** Sreejith's own phone/browser visual check.
+**Not yet verified:** Sreejith's own phone/browser visual check of the
+upgrade (install prompt, WhatsApp share, offline shell on his phone).
 
 ## Deploy ready — cloud database free route (23 Dec 2026)
 
@@ -241,5 +293,8 @@ connection string into Render himself, and approves deploy.
 
 ## Next decision for Sreejith
 
-Create the free Neon project + Render service per DEPLOY.md (his accounts,
-his secrets, typed only into dashboards), then phone-test the live link.
+Approve push + deploy of this upgrade to the live Render service (see
+DEPLOY.md "Upgrade deploy"), then phone-test: first-open wake banner,
+WhatsApp share, install prompt, feedback, privacy/terms/about. Optional:
+publish a public contact email for the About page (feedback form is the
+contact route until then).

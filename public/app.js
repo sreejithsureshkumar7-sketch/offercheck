@@ -23,15 +23,29 @@ function el(tag, text, className) {
   return node;
 }
 
+let wakeTimer = null;
 async function api(url, options = {}) {
-  const res = await fetch(url, {
-    credentials: 'same-origin',
-    ...options,
-    headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) },
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Something went wrong. Try again.');
-  return data;
+  // Free hosting sleeps: if the server is slow to wake, say so honestly.
+  clearTimeout(wakeTimer);
+  wakeTimer = setTimeout(() => { const b = $('wakeBanner'); if (b) b.classList.remove('hidden'); }, 2500);
+  try {
+    const res = await fetch(url, {
+      credentials: 'same-origin',
+      ...options,
+      headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Edho problem. Thirumba try pannu.');
+    return data;
+  } catch (err) {
+    if (err instanceof TypeError) { // network failure / offline / server sleeping hard
+      throw new Error('Server connect panna mudiyala. Internet check panni, konjam wait panni thirumba try pannu.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(wakeTimer);
+    const b = $('wakeBanner'); if (b) b.classList.add('hidden');
+  }
 }
 
 const postJson = (url, body) => api(url, { method: 'POST', body: JSON.stringify(body) });
@@ -221,11 +235,33 @@ async function loadAdmin() {
   const q = encodeURIComponent($('adminQ').value.trim());
   const status = encodeURIComponent($('adminStatus').value);
   try {
-    const [data, stats, users] = await Promise.all([
+    const [data, stats, users, fb] = await Promise.all([
       api('/api/admin/reports?q=' + q + '&status=' + status + '&limit=50'),
       api('/api/admin/stats'),
       api('/api/admin/users'),
+      api('/api/admin/feedback'),
     ]);
+    const flist = $('adminFeedbackList');
+    flist.replaceChildren();
+    $('adminFeedbackEmpty').textContent = fb.feedback.length ? '' : 'Innum feedback illa.';
+    for (const f of fb.feedback) {
+      const li = el('li');
+      li.append(
+        el('span', f.kind, 'badge'),
+        el('p', f.message),
+        el('p', new Date(f.createdAt).toLocaleString('en-IN') +
+          (f.score != null ? ' · score ' + f.score + '/100 (' + (LEVEL_SHORT[f.level] || f.level) + ')' : ''), 'hint')
+      );
+      const del = el('button', 'Delete', 'btn ghost small');
+      del.type = 'button';
+      del.addEventListener('click', async () => {
+        del.disabled = true;
+        try { await api('/api/admin/feedback/' + f.id, { method: 'DELETE' }); await loadAdmin(); }
+        catch (err) { $('adminFeedbackEmpty').textContent = err.message; del.disabled = false; }
+      });
+      li.appendChild(del);
+      flist.appendChild(li);
+    }
     const box = $('adminStats');
     box.replaceChildren();
     for (const [num, label] of [
@@ -327,7 +363,10 @@ function renderResult(result) {
     : 'Guest check — history save aagala. Login panna history save aagum.';
   $('saveMsg').textContent = '';
   $('saveBtn').disabled = false;
+  $('shareMsg').textContent = '';
+  $('resultFeedbackMsg').textContent = '';
   $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('resultHeading').focus({ preventScroll: true });
 }
 
 async function runCheck() {
@@ -366,6 +405,34 @@ async function saveReport() {
   }
 }
 
+// ---------- share + feedback ----------
+function resultSummary() {
+  if (!lastCheck) return '';
+  const top = lastCheck.signals.filter((x) => !x.positive).slice(0, 3).map((x) => x.title);
+  return 'OfferCheck result: ' + lastCheck.score + '/100 — ' + lastCheck.levelLabel + '.' +
+    (top.length ? ' Signals: ' + top.join('; ') + '.' : ' Periya risk signals illa.') +
+    ' Idhu company verdict illa, message signals dhaan. Pay panna munnadi verify pannu: ' +
+    location.origin + '/';
+}
+
+async function sendFeedback(kind, message, msgEl, btn) {
+  if (btn) btn.disabled = true;
+  try {
+    const data = await postJson('/api/feedback', {
+      kind, message,
+      score: lastCheck ? lastCheck.score : null,
+      level: lastCheck ? lastCheck.level : null,
+    });
+    msgEl.textContent = data.message;
+    return true;
+  } catch (err) {
+    msgEl.textContent = err.message;
+    return false;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
 // ---------- public reports & stats ----------
 async function loadStats() {
   try {
@@ -383,7 +450,7 @@ async function loadStats() {
       box.appendChild(div);
     }
   } catch {
-    $('stats').replaceChildren(el('p', 'Stats load panna mudiyala. Server running-a nu check pannu.', 'hint'));
+    $('stats').replaceChildren(el('p', 'Stats load panna mudiyala. Konjam wait panni page refresh pannu.', 'hint'));
   }
 }
 
@@ -410,10 +477,12 @@ async function loadReports(reset = false) {
       if (r.signals.length) li.appendChild(el('p', 'Signals: ' + r.signals.join(', '), 'hint'));
       list.appendChild(li);
     }
+    $('retryReportsBtn').classList.add('hidden');
     reportOffset += data.reports.length;
     $('loadMoreBtn').classList.toggle('hidden', reportOffset >= data.total);
   } catch {
-    $('reportEmpty').textContent = 'Reports load panna mudiyala. Server running-a nu check pannu.';
+    $('reportEmpty').textContent = 'Reports load panna mudiyala. Konjam wait panni retry pannu.';
+    $('retryReportsBtn').classList.remove('hidden');
   }
 }
 
@@ -446,6 +515,48 @@ document.addEventListener('DOMContentLoaded', async () => {
     'Hello, thank you for applying for the Web Development Intern role on our careers page. ' +
     'Your interview is scheduled next week. There is no fee for this internship. ' +
     'Details are on our official website. Duration: 3 months, mentor assigned.'));
+  $('sampleCritical').addEventListener('click', () => setSample(
+    'Download the APK from this link and install the app to start. ' +
+    'Share your OTP and Aadhaar card details for verification. AnyDesk install pannunga.'));
+  $('shareWhatsAppBtn').addEventListener('click', () => {
+    if (!lastCheck) return;
+    window.open('https://wa.me/?text=' + encodeURIComponent(resultSummary()), '_blank', 'noopener');
+  });
+  $('copyResultBtn').addEventListener('click', async () => {
+    if (!lastCheck) return;
+    try {
+      await navigator.clipboard.writeText(resultSummary());
+      $('shareMsg').textContent = 'Summary copy aachu. Paste panni share pannu.';
+    } catch {
+      $('shareMsg').textContent = resultSummary();
+    }
+  });
+  $('shareResultBtn').addEventListener('click', async () => {
+    if (!lastCheck) return;
+    if (navigator.share) {
+      try { await navigator.share({ title: 'OfferCheck result', text: resultSummary(), url: location.origin + '/' }); }
+      catch { /* user cancelled share */ }
+    } else {
+      $('shareMsg').textContent = 'Indha browser-la direct share illa. WhatsApp / copy use pannu.';
+    }
+  });
+  $('sendResultFeedbackBtn').addEventListener('click', async () => {
+    const text = $('resultFeedbackText').value.trim();
+    if (!text) { $('resultFeedbackMsg').textContent = 'Enna wrong nu ezhudhu.'; return; }
+    if (await sendFeedback('result_wrong', text, $('resultFeedbackMsg'), $('sendResultFeedbackBtn'))) {
+      $('resultFeedbackText').value = '';
+    }
+  });
+  $('helpfulBtn').addEventListener('click', () =>
+    sendFeedback('helpful', 'Result helpful-a irundhuchu.', $('resultFeedbackMsg'), $('helpfulBtn')));
+  $('sendGeneralFeedbackBtn').addEventListener('click', async () => {
+    const text = $('generalFeedbackText').value.trim();
+    if (!text) { $('generalFeedbackMsg').textContent = 'Feedback ezhudhu.'; return; }
+    if (await sendFeedback($('feedbackKind').value, text, $('generalFeedbackMsg'), $('sendGeneralFeedbackBtn'))) {
+      $('generalFeedbackText').value = '';
+    }
+  });
+  $('retryReportsBtn').addEventListener('click', () => { loadReports(true); loadStats(); });
   $('clearBtn').addEventListener('click', () => {
     setSample('');
     $('resultCard').classList.add('hidden');
@@ -510,6 +621,28 @@ document.addEventListener('DOMContentLoaded', async () => {
       $('accountMsg').textContent = 'Account delete aachu.';
     } catch (err) { $('accountMsg').textContent = err.message; }
   });
+
+  // Offline honesty + installable PWA shell (checking still needs server).
+  const setOffline = () => $('offlineBanner').classList.toggle('hidden', navigator.onLine);
+  window.addEventListener('online', setOffline);
+  window.addEventListener('offline', setOffline);
+  setOffline();
+  let installPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    installPrompt = e;
+    $('installBtn').classList.remove('hidden');
+  });
+  $('installBtn').addEventListener('click', async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice.catch(() => null);
+    installPrompt = null;
+    $('installBtn').classList.add('hidden');
+  });
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => { /* shell cache optional */ });
+  }
 
   updateCount();
   await refreshMe();

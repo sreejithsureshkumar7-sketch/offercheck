@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://offercheck-codeqor.onrender.com/sitemap.xml

@@ -1,7 +1,30 @@
 # OfferCheck — Cloud Database Free Route Deploy Guide
 
-Status: **cloud-database route ready. Innum public deploy pannala.**
-Sreejith select panna route: **"Cloud database free route ready pannu, data safe"**
+Status: **live** — https://offercheck-codeqor.onrender.com (Sreejith himself
+deployed 23 Dec 2026, Neon + Render free). The real-world upgrade
+(privacy/terms/about, PWA, share, feedback, security — README/DESIGN §12)
+is built + tested locally, **not pushed/deployed yet**. Owner approval
+venum push/deploy panna.
+
+## Upgrade deploy (approval apram mattum)
+
+1. Local commit already ready — Sreejith approve panna GitHub repo
+   `offercheck`-ku push pannu (`.env`, `data/*.db`, `node_modules` push
+   aagadhu — gitignore block panniruku).
+2. Render service auto-deploy on irundha push apram deploy aagum; illa-na
+   Render dashboard-la **Manual Deploy** click pannu. Env variables
+   change theva illa (`DATABASE_URL`, `ADMIN_*` appadiye irukum).
+3. Schema v3 migration automatic — pudhu `feedback` table mattum create
+   aagum, existing Neon data (users/reports/checks) touch aagadhu.
+4. Deploy apram check: `/api/health` la `schemaVersion: 3`,
+   `/privacy` `/terms` `/about` open aagudha, phone-la install prompt /
+   WhatsApp share / feedback work aagudha.
+5. Problem vandha Render-la previous deploy-ku rollback pannu; database
+   data safe (migration additive dhaan).
+
+Free limits marala: Render free sleep aagum (first open slow — app ippo
+"Server ezhundhukudhu" banner kaatum), Neon free data safe. Paid service
+edhuvum add pannala.
 
 ## Eppadi work aagum
 

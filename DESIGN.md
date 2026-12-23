@@ -790,3 +790,110 @@ pass, and with reduced-motion enabled. Mark pass/fail per line.
 *Design only — no HTML/CSS/JS was edited by the UI/UX Team. Frontend Team
 implements; Testing Team verifies against §11. No publish/deploy without
 Sreejith's approval.*
+
+---
+
+## 12. Real-world upgrade design (23 Dec 2026, evening)
+
+Owner instruction: *"Ippa ready panna rendu application vanthu real world
+use pannura maari maathu"* — make the ready app usable by real people.
+UI/UX Designer Team designed this section first; Frontend/Backend/Database
+build to it; Testing verifies §12.9. No push/deploy without owner approval.
+
+### 12.1 First open — value in 5 seconds
+- Hero keeps the one-line promise, adds three numbered steps
+  (1 Paste pannu → 2 Signals paaru → 3 Verify panni decide pannu) and one
+  big "Offer check pannu" button that jumps to the checker. No marketing
+  wall, no login wall: guest check stays the main flow.
+- Trust line stays visible in the hero: the app never labels a company a
+  "scam"; it checks risk signals in the message.
+- Wake-up honesty: free hosting sleeps. If any API call takes >2.5s, a
+  banner appears — "Server ezhundhukudhu… first open konjam time aagum.
+  Page close pannadha." — and disappears when the call finishes. Loading
+  button labels ("Checking…") stay. Errors keep a Retry path (reports /
+  stats get a visible Retry button; check errors say try again).
+- Offline honesty: `offline` event / failed fetch shows "Internet illa
+  pola. Check panna server venum — connection vandha apram try pannu."
+  The offline shell (§12.4) never pretends checking works offline.
+
+### 12.2 Trust pages
+- Real routes, same design tokens, mobile-first: `/privacy`, `/terms`,
+  `/about`. Footer links on every page.
+  - Privacy: exactly what is stored (account name/email + password hash,
+    saved checks, moderated reports without raw message, feedback with
+    emails/phones redacted), what is never stored (raw message in
+    reports, OTP, bank/Aadhaar/PAN, IP in reports), export + delete
+    account, cookies (session only, no ads/tracking).
+  - Terms/disclaimer: risk signals only, never a company verdict, not
+    legal advice, verify with college/official sources, user-reported
+    reports are unverified and moderated, fair to honestly-labelled paid
+    courses.
+  - About/CodeQor: who made it, why, fairness rule, feedback route.
+    No invented contact email — feedback form is the contact route until
+    the owner publishes an address (owner decision).
+- Data export + delete account already exist; Testing re-verifies them.
+
+### 12.3 Shareability
+- Result summary is shareable text (score, level, top signals, "verify
+  before paying", app link): WhatsApp share button, Copy summary button,
+  native Share where the browser supports it. Summary never contains the
+  pasted message or personal details.
+- `<title>`, meta description, Open Graph + Twitter card, canonical,
+  theme-color, SVG favicon + PNG app icons, `robots.txt` (API disallowed)
+  and `sitemap.xml` for `/`, `/privacy`, `/terms`, `/about`.
+
+### 12.4 PWA / installable
+- `manifest.webmanifest` (standalone, theme colour, 192/512 PNG + SVG
+  icons) and a service worker caching only the shell (pages, CSS, JS,
+  icons). API responses are never cached. Navigation is network-first
+  with cached-shell fallback; static assets cache-first with refresh.
+- Install button appears only when the browser offers install
+  (`beforeinstallprompt`); no fake install button otherwise.
+- Offline: shell opens, banner says checking needs the server.
+
+### 12.5 Security (Backend)
+- Headers: CSP (self only; worker/manifest/connect self; frame-ancestors
+  none; base-uri/form-action self), nosniff, frame deny, referrer policy,
+  permissions policy, COOP; HSTS in production/HTTPS mode.
+- Rate limits become per-IP (one user cannot block everyone): auth,
+  check, report and feedback buckets, friendly 429 Tanglish message.
+- Input size limits stay (32 KB body, 5000-char message) and extend to
+  feedback (1000 chars, kind allow-list, score 0–100). No secrets in
+  code. Admin moderation unchanged, plus feedback review/delete.
+
+### 12.6 Accessibility
+- 48px minimum tap targets, body text ≥17px, line-height 1.55, visible
+  `:focus-visible` on links/buttons/inputs, skip link kept, labels on
+  every input, result heading receives focus and is aria-live announced,
+  meter keeps aria values, colour never carries meaning alone (score +
+  level text always shown), reduced-motion honoured (no smooth scroll /
+  meter animation), works at 200% zoom / large text (fluid layout,
+  wrapping buttons, no fixed-height text boxes).
+
+### 12.7 App value
+- Three samples: fee+final-day, normal offer, OTP/APK critical.
+- "Score eppadi varudhu?" expandable explanation: signals add/subtract
+  points, critical signals force High caution, score is not a verdict.
+- Next actions: top verify steps first, then full checklist; official
+  verification links (official domains only: cybercrime.gov.in, AICTE
+  Internship Portal, MCA, PIB, Sanchar Saathi) with "type the address
+  yourself" caution for company links.
+- "Result wrong-a?" feedback on the result + general feedback form
+  (kind: result wrong / suggestion / problem / other). Stored redacted,
+  no raw message, admin can read/delete. Additive DB table `feedback`
+  (schema v3) — existing Neon data untouched.
+
+### 12.8 Copy rules (unchanged)
+Tanglish + simple English, calm, no "scam" verdict on any company, fair
+to honest paid courses, privacy stated before every save.
+
+### 12.9 Verification checklist (Testing)
+- [ ] `/`, `/privacy`, `/terms`, `/about`, manifest, service worker,
+      robots, sitemap, icons all serve with correct types + headers.
+- [ ] Feedback: guest submit → admin list → delete; invalid kind/oversize
+      rejected; emails/phones redacted; rate limit returns 429.
+- [ ] Existing suites stay green (SQLite + Postgres pg-mem); export and
+      delete account still pass; admin moderation still passes.
+- [ ] Production boot locally (`NODE_ENV=production`, PORT) + curl
+      health/home/pages; no secrets/db/node_modules tracked or zipped.
+- [ ] Phone visual check remains owner's — never claimed by the team.

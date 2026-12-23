@@ -3,7 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OfferCheck — Pay panna munnadi check pannu</title>
+  <title>OfferCheck by CodeQor — Pay panna munnadi check pannu</title>
+  <meta name="description" content="Internship/training offer message paste pannu — fee, mandatory, final-day risk signals + verify steps simple Tanglish-la. Company-a scam nu solladhu. Guest check free, login theva illa.">
+  <link rel="canonical" href="https://offercheck-codeqor.onrender.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OfferCheck by CodeQor">
+  <meta property="og:title" content="OfferCheck — Pay panna munnadi check pannu">
+  <meta property="og:description" content="Offer message-la risk signals check pannu, verify panni apram decide pannu. Company verdict illa, signals dhaan.">
+  <meta property="og:url" content="https://offercheck-codeqor.onrender.com/">
+  <meta property="og:image" content="https://offercheck-codeqor.onrender.com/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="OfferCheck — Pay panna munnadi check pannu">
+  <meta name="twitter:description" content="Internship/training offer risk signals check pannu. Guest check free.">
+  <meta name="theme-color" content="#2456d6">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -14,6 +29,14 @@
     <p class="sub">Internship / training offer message vandhucha? Fee, "mandatory", "final day" nu solrangala?
       Message paste pannu — risk signals + verify panna vendiya steps simple-a sollum.
       Idhu company-a "scam" nu solladhu; signals dhaan check pannum.</p>
+    <ol class="heroSteps">
+      <li><strong>1</strong> Message paste pannu</li>
+      <li><strong>2</strong> Risk signals paaru</li>
+      <li><strong>3</strong> Verify panni decide pannu</li>
+    </ol>
+    <p class="heroCta"><a class="btn primary heroBtn" href="#checker">Offer check pannu</a>
+      <button type="button" id="installBtn" class="btn light hidden">App install pannu</button></p>
+    <p class="hint heroHint">Guest check free · Login theva illa · Message save aagadhu</p>
     <nav class="topNav" aria-label="Account">
       <span id="authStatus">Guest mode — login pannama check panna mudiyum</span>
       <span class="navBtns">
@@ -25,6 +48,9 @@
       </span>
     </nav>
   </header>
+
+  <div id="wakeBanner" class="banner hidden" role="status">Server ezhundhukudhu… first open konjam time aagum. Page close pannadha, wait pannu.</div>
+  <div id="offlineBanner" class="banner warn hidden" role="alert">Internet illa pola. Page open aagum, aana check panna server venum — connection vandha apram try pannu.</div>
 
   <main>
     <section class="card hidden" id="authCard">
@@ -109,6 +135,9 @@
       </form>
       <ul id="adminReportList" class="reports"></ul>
       <p id="adminEmpty" class="hint"></p>
+      <h3>User feedback</h3>
+      <ul id="adminFeedbackList" class="reports"></ul>
+      <p id="adminFeedbackEmpty" class="hint"></p>
       <h3>Registered users</h3>
       <ul id="adminUserList" class="reports"></ul>
     </section>
@@ -122,6 +151,7 @@
       <div class="samples">
         <button type="button" id="sampleRisky" class="btn ghost">Sample: fee + final day message</button>
         <button type="button" id="sampleSafe" class="btn ghost">Sample: normal offer</button>
+        <button type="button" id="sampleCritical" class="btn ghost">Sample: OTP / APK ketanga</button>
         <button type="button" id="clearBtn" class="btn ghost">Clear</button>
       </div>
 
@@ -152,7 +182,7 @@
     </section>
 
     <section class="card hidden" id="resultCard" aria-live="polite">
-      <h2>2. Result</h2>
+      <h2 id="resultHeading" tabindex="-1">2. Result</h2>
       <div class="scoreRow">
         <div class="scoreCircle"><span id="scoreNum">0</span><small>/100</small></div>
         <div>
@@ -165,6 +195,34 @@
       <ul id="signalList" class="signals"></ul>
       <h3>Verify panna vendiya steps</h3>
       <ol id="checklist"></ol>
+      <details class="explainBox">
+        <summary>Score eppadi varudhu?</summary>
+        <p>Ovvoru risk signal-kum points iruku (fee ketta +30, personal UPI +20,
+          final-day pressure +12 madhiri). Nalla signals points kammi pannum
+          (college confirm panna −15). OTP/APK madhiri critical signal irundha
+          score kammi-a irundhalum "High caution" dhaan varum. Score 0–100
+          range-la dhaan kaatum. <strong>Idhu company pathina verdict illa</strong> —
+          message-la evlo risk signals iruku nu dhaan sollum.</p>
+      </details>
+      <div class="saveBox">
+        <h3>Indha result share pannu</h3>
+        <p class="hint">Summary mattum share aagum — paste panna message, un details share aagadhu.</p>
+        <button type="button" id="shareWhatsAppBtn" class="btn">WhatsApp-la share pannu</button>
+        <button type="button" id="copyResultBtn" class="btn ghost">Summary copy pannu</button>
+        <button type="button" id="shareResultBtn" class="btn ghost">Share…</button>
+        <p id="shareMsg" class="hint" role="status"></p>
+      </div>
+      <div class="saveBox">
+        <h3>Result wrong-a?</h3>
+        <p class="hint">Score / signal thappu nu theriyudha? Sollu, fix panna help aagum.
+          Personal details poda dha.</p>
+        <label for="resultFeedbackText">Enna wrong / enna correct?</label>
+        <textarea id="resultFeedbackText" rows="3" maxlength="1000"
+          placeholder="Example: College confirm panniyum fee signal adhigam kaatuchu"></textarea>
+        <button type="button" id="sendResultFeedbackBtn" class="btn ghost">Feedback anupu</button>
+        <button type="button" id="helpfulBtn" class="btn ghost">Result helpful-a irundhuchu</button>
+        <p id="resultFeedbackMsg" class="hint" role="status"></p>
+      </div>
       <p id="disclaimer" class="hint"></p>
       <p id="historyNote" class="hint"></p>
 
@@ -222,15 +280,47 @@ Nandri.</textarea>
       </form>
       <ul id="reportList" class="reports"></ul>
       <p id="reportEmpty" class="hint"></p>
+      <button type="button" id="retryReportsBtn" class="btn ghost hidden">Retry — reports load pannu</button>
       <button type="button" id="loadMoreBtn" class="btn ghost hidden">Load more reports</button>
       <button type="button" id="exportCsvBtn" class="btn ghost">Approved reports export (CSV)</button>
+    </section>
+
+    <section class="card">
+      <h2>Official-a verify panna links</h2>
+      <p class="hint">Company message-la varra link click pannadha. Official site neeye open pannu:</p>
+      <ul class="officialLinks">
+        <li><a href="https://internship.aicte-india.org/" target="_blank" rel="noopener noreferrer">AICTE National Internship Portal</a> — registration, application, certificate free</li>
+        <li><a href="https://www.mca.gov.in/" target="_blank" rel="noopener noreferrer">MCA (Ministry of Corporate Affairs)</a> — company registered-a nu check pannu</li>
+        <li><a href="https://pib.gov.in/" target="_blank" rel="noopener noreferrer">PIB Fact Check</a> — government / MSME / MCA claim unmaiya nu paaru</li>
+        <li><a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> — money pona report pannu, illa <a href="tel:1930">1930</a> call pannu</li>
+        <li><a href="https://sancharsaathi.gov.in/" target="_blank" rel="noopener noreferrer">Sanchar Saathi</a> — fraud call / message report pannu (Chakshu)</li>
+      </ul>
+    </section>
+
+    <section class="card" id="feedback">
+      <h2>Feedback / contact</h2>
+      <p class="hint">Suggestion, problem, illa result wrong-a? Inga sollu.
+        Personal details (phone, OTP, bank) poda dha — email/phone irundha
+        automatic-a remove aagidum, adhaala reply anupa mudiyadhu.</p>
+      <label for="feedbackKind">Type</label>
+      <select id="feedbackKind">
+        <option value="suggestion">Suggestion</option>
+        <option value="result_wrong">Result wrong</option>
+        <option value="problem">Problem / bug</option>
+        <option value="other">Other</option>
+      </select>
+      <label for="generalFeedbackText">Feedback</label>
+      <textarea id="generalFeedbackText" rows="4" maxlength="1000"
+        placeholder="Un feedback inga ezhudhu (max 1000 characters)"></textarea>
+      <button type="button" id="sendGeneralFeedbackBtn" class="btn">Feedback anupu</button>
+      <p id="generalFeedbackMsg" class="hint" role="status"></p>
     </section>
 
     <section class="card danger">
       <h2>Already pay pannitiya?</h2>
       <ol>
         <li>Udane <a href="tel:1930"><strong>1930</strong></a> cyber helpline-ku call pannu (seekiram call panna money freeze panna chance adhigam).</li>
-        <li><strong>cybercrime.gov.in</strong>-la report pannu.</li>
+        <li><a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer"><strong>cybercrime.gov.in</strong></a>-la report pannu.</li>
         <li>Un bank-ku solli transaction dispute / freeze keku.</li>
         <li>Screenshots, UPI ID, transaction ID, chat ellame save pannu. Delete pannadha.</li>
         <li>College placement cell / HOD-ku sollu — vera students-a kaapatha mudiyum.</li>
@@ -241,8 +331,13 @@ Nandri.</textarea>
   </main>
 
   <footer>
-    <p>OfferCheck by CodeQor — complete project, deploy-ready. Publish/deploy panna Sreejith approval venum.
-      Idhu risk signals checker dhaan — legal advice illa, company verdict illa.</p>
+    <nav class="footerNav" aria-label="Trust pages">
+      <a href="/privacy">Privacy</a> · <a href="/terms">Terms / Disclaimer</a> ·
+      <a href="/about">About CodeQor</a> · <a href="#feedback">Feedback</a>
+    </nav>
+    <p>OfferCheck by CodeQor — risk signals checker dhaan, legal advice illa,
+      company verdict illa. Endha company-yum "scam" nu solladhu.
+      Check panna server venum; first open konjam time aagalam.</p>
   </footer>
 
   <script src="/app.js"></script>

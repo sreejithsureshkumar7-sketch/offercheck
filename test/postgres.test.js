@@ -64,7 +64,7 @@ test('postgres: health reports dbMode postgres, schema + sample seed created', a
   const health = await req('GET', '/api/health');
   assert.equal(health.status, 200);
   assert.equal(health.data.dbMode, 'postgres');
-  assert.equal(health.data.schemaVersion, 2);
+  assert.equal(health.data.schemaVersion, 3);
   const reports = await req('GET', '/api/reports');
   assert.equal(reports.status, 200);
   assert.equal(reports.data.total, 3, '3 [Sample] reports seeded');
