@@ -6,7 +6,7 @@
 
 const $ = (id) => document.getElementById(id);
 
-const LEVEL_COLORS = { fewer: '#177245', verify: '#8a5a12', high: '#c2410c', very_high: '#b91c1c' };
+const LEVEL_COLORS = { fewer: 'var(--ok)', verify: 'var(--warn)', high: 'var(--high)', very_high: 'var(--very)' };
 // English / Tamil only (DESIGN.md §13): every string via the shared dictionary.
 const I18N = window.OfferCheckI18n;
 const t = (key, vars) => I18N.t(key, vars);
@@ -348,12 +348,12 @@ function renderResult(result, { scroll = true } = {}) {
   $('resultCard').classList.remove('hidden');
   $('scoreNum').textContent = String(result.score);
   $('levelLabel').textContent = levelLabel(result.level);
-  $('levelLabel').style.color = LEVEL_COLORS[result.level] || '#17203a';
+  $('levelLabel').style.color = LEVEL_COLORS[result.level] || 'var(--text)';
   const fill = $('meterFill');
   fill.style.width = result.score + '%';
   fill.parentElement.setAttribute('aria-valuenow', String(result.score));
-  fill.style.background = LEVEL_COLORS[result.level] || '#2456d6';
-  document.querySelector('.scoreCircle').style.borderColor = LEVEL_COLORS[result.level] || '#2456d6';
+  fill.style.background = LEVEL_COLORS[result.level] || 'var(--primary)';
+  document.querySelector('.scoreBlock').style.borderColor = LEVEL_COLORS[result.level] || 'var(--primary)';
 
   const list = $('signalList');
   list.replaceChildren();

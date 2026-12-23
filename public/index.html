@@ -15,7 +15,8 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="OfferCheck by CodeQor — Check before you pay">
   <meta name="twitter:description" content="Paste an internship or training offer message to check fee, mandatory and final-day risk signals with verification steps, in English or Tamil. It never labels a company a scam. Guest checking is free; no login needed.">
-  <meta name="theme-color" content="#2456d6">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0e5a4d">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17191c">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -23,34 +24,38 @@
 </head>
 <body data-title-key="title.home" data-meta-key="meta.home">
   <a class="skipLink" href="#checker" data-i18n="skip.checker">Skip to the checker</a>
-  <header class="hero">
-    <div class="heroTop">
-      <p class="brand">OfferCheck <span data-i18n="brand.by">by CodeQor</span></p>
+  <header class="siteHeader">
+    <div class="headerInner">
+    <div class="headerBar">
+      <p class="brand"><span class="brandLink"><svg class="brandMark" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.5V11c0 4.6-3 7.7-7 9.5C8 18.7 5 15.6 5 11V5.5z"/><path d="M9 11.5l2.2 2.2L15.5 9.5"/></svg>OfferCheck <span data-i18n="brand.by">by CodeQor</span></span></p>
       <div class="langSwitch" role="group" data-i18n-aria="lang.label" aria-label="Language">
-        <button type="button" class="btn small light" data-lang-btn="en" aria-pressed="true">English</button>
-        <button type="button" class="btn small light" data-lang-btn="ta" aria-pressed="false" lang="ta">தமிழ்</button>
+        <button type="button" class="btn small" data-lang-btn="en" aria-pressed="true">English</button>
+        <button type="button" class="btn small" data-lang-btn="ta" aria-pressed="false" lang="ta">தமிழ்</button>
       </div>
     </div>
+    <div class="intro">
     <h1 data-i18n="hero.title">Check before you pay.</h1>
     <p class="sub" data-i18n="hero.sub">Did you receive an internship or training offer message? Does it say &quot;mandatory&quot; or &quot;final day&quot;? Paste the message — OfferCheck shows the risk signals and the verification steps in simple words. It never labels a company a &quot;scam&quot;; it only checks signals in the message.</p>
-    <ol class="heroSteps">
+    <ol class="introSteps">
       <li><strong>1</strong> <span data-i18n="hero.step1">Paste the message</span></li>
       <li><strong>2</strong> <span data-i18n="hero.step2">See the risk signals</span></li>
       <li><strong>3</strong> <span data-i18n="hero.step3">Verify, then decide</span></li>
     </ol>
-    <p class="heroCta"><a class="btn primary heroBtn" href="#checker" data-i18n="hero.cta">Check an offer</a>
-      <button type="button" id="installBtn" class="btn light hidden" data-i18n="install">Install the app</button></p>
-    <p class="hint heroHint" data-i18n="hero.hint">Guest checking is free · No login needed · Your message is not saved</p>
+    <p class="introCta"><a class="btn primary" href="#checker" data-i18n="hero.cta">Check an offer</a>
+      <button type="button" id="installBtn" class="btn hidden" data-i18n="install">Install the app</button></p>
+    <p class="introHint" data-i18n="hero.hint">Guest checking is free · No login needed · Your message is not saved</p>
+    </div>
     <nav class="topNav" data-i18n-aria="nav.accountAria" aria-label="Account">
       <span id="authStatus" data-i18n="auth.guestStatus">Guest mode — you can check without logging in</span>
       <span class="navBtns">
-        <button type="button" id="navLoginBtn" class="btn small light" data-i18n="nav.login">Log in</button>
-        <button type="button" id="navRegisterBtn" class="btn small light" data-i18n="nav.register">Register</button>
-        <button type="button" id="navDashboardBtn" class="btn small light hidden" data-i18n="nav.dashboard">My Dashboard</button>
-        <button type="button" id="navAdminBtn" class="btn small light hidden" data-i18n="nav.admin">Admin</button>
-        <button type="button" id="logoutBtn" class="btn small light hidden" data-i18n="nav.logout">Log out</button>
+        <button type="button" id="navLoginBtn" class="btn small" data-i18n="nav.login">Log in</button>
+        <button type="button" id="navRegisterBtn" class="btn small" data-i18n="nav.register">Register</button>
+        <button type="button" id="navDashboardBtn" class="btn small hidden" data-i18n="nav.dashboard">My Dashboard</button>
+        <button type="button" id="navAdminBtn" class="btn small hidden" data-i18n="nav.admin">Admin</button>
+        <button type="button" id="logoutBtn" class="btn small hidden" data-i18n="nav.logout">Log out</button>
       </span>
     </nav>
+    </div>
   </header>
 
   <div id="wakeBanner" class="banner hidden" role="status" data-i18n="banner.wake">The server is waking up… the first open can take a little time. Please keep this page open and wait.</div>
@@ -187,7 +192,7 @@
     <section class="card hidden" id="resultCard" aria-live="polite">
       <h2 id="resultHeading" tabindex="-1" data-i18n="result.title">2. Result</h2>
       <div class="scoreRow">
-        <div class="scoreCircle"><span id="scoreNum">0</span><small>/100</small></div>
+        <div class="scoreBlock"><span id="scoreNum">0</span><small>/100</small></div>
         <div>
           <p id="levelLabel" class="level"></p>
           <p class="hint" data-i18n="result.scoreNote">The score is the total of risk signals in the message. It is not a verdict on the company.</p>

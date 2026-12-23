@@ -954,3 +954,124 @@ section. This section supersedes every Tanglish copy example in §1–§12
   `public/` or server messages.
 - Guest check, samples, share summary and feedback verified in both
   languages; full test suite green; production smoke in both languages.
+
+---
+
+## 14. Developer-grade redesign (23 Dec 2026, night)
+
+Owner feedback: the app looked AI-made. This section supersedes the visual
+system in §5–§7 and §12 wherever they conflict (layout, flows, copy rules,
+language rules in §13 and all features are unchanged). Goal: look like a
+real security/fintech verification tool built by a product designer —
+plain, trustworthy, data-focused.
+
+### 14.1 Reference analysis — how comparable real tools look
+
+Patterns observed in established verification / safety / fintech tools
+(VirusTotal, Have I Been Pwned, Google Safe Browsing transparency pages,
+MCA / AICTE / cybercrime.gov.in government service pages, Stripe and
+Razorpay dashboards, bank net-banking verification screens):
+
+- **White or near-white flat surfaces.** The page is a document/tool, not a
+  poster. No gradient hero, no glow, no decorative background shapes.
+- **One restrained primary colour** used sparingly: primary button, links,
+  active tab/segment, focus ring. Everything else is neutral grey text,
+  grey borders, white cards.
+- **1px borders instead of shadows.** Separation comes from hairline
+  dividers and table/list rows, not floating shadowed cards.
+- **Data presented as rows and tables**: label left, value right,
+  tabular numbers, small status chips with tinted background + coloured
+  text + 1px border (not white text on saturated pills).
+- **Semantic colour only for meaning**: green = ok/fewer signals,
+  amber = verify, orange/red = caution. Colour is never decoration and
+  never the only carrier of meaning (text label always present).
+- **Normal controls**: rectangular buttons with small radius (4–8px),
+  standard input boxes, segmented control for a two-way switch
+  (English | தமிழ்), plain checkboxes.
+- **One type scale, system font**, left-aligned, modest heading sizes.
+  No oversized marketing headline; the tool itself is the first screen.
+- **Icons, when present, are simple line icons** in one stroke weight,
+  or a small flat logo mark. No emoji as icons.
+
+### 14.2 Design system
+
+**Primary colour (one, purpose-chosen): deep teal-green `#0e5a4d`.**
+Why: OfferCheck is a *verification* tool — "checked before you pay".
+Deep teal-green reads as verified/safe and institutional (banking,
+government service) without the generic AI blue/purple gradient look, and
+it stays distinct from the brighter semantic success green used only in
+results. White text on it is 8.11:1 (AA/AAA for normal text).
+
+Tokens (CSS `:root` in `public/styles.css`; tokens only, no one-off hexes):
+
+| Token | Light | Dark (`prefers-color-scheme`) | Use |
+|---|---|---|---|
+| `--primary` | `#0e5a4d` | `#5ec8b4` | primary button, links, active segment, focus |
+| `--primary-hover` | `#0a463c` | `#7ad6c4` | primary hover |
+| `--on-primary` | `#ffffff` | `#10201c` | text on primary fill |
+| `--primary-tint` | `#eef4f2` | `#17302a` | selected checkbox row, info banner |
+| `--bg` | `#f7f7f5` | `#17191c` | page background (neutral, not blue-tinted) |
+| `--card` | `#ffffff` | `#1f2226` | surface |
+| `--text` | `#1c1e21` | `#e8eaed` | body text (16.71:1 on white) |
+| `--muted` | `#5a6068` | `#a7adb6` | secondary text (6.35:1 on white) |
+| `--border` | `#d9dbdd` | `#33373d` | 1px dividers/card borders |
+| `--border-strong` | `#8a9099` | `#6b727c` | input borders |
+| `--ok` / `--ok-bg` | `#177245` / `#e7f6ee` | `#6fce9f` / `#17301f` | fewer signals (5.33:1) |
+| `--warn` / `--warn-bg` | `#8a5a12` / `#fdf3e0` | `#e8b34b` / `#33270f` | verify carefully (5.37:1) |
+| `--high` / `--high-bg` | `#c2410c` / `#fdeee4` | `#f08a4b` / `#38200f` | high caution (4.57:1) |
+| `--very` / `--danger-bg` | `#b42318` / `#fdecec` | `#f28b82` / `#3a1714` | very high caution / danger (5.76:1) |
+
+Back-compat aliases kept for older references: `--brand`, `--brand-dark`,
+`--brand-hover`, `--brand-tint` map to the primary tokens.
+
+Rules:
+
+- **Flat**: no gradients anywhere, no glow, no shadows except none at all
+  in normal UI (borders do the separation). No purple/blue AI gradient.
+- **Radius**: one scale — 6px controls/inputs/buttons, 8px cards,
+  4px chips. No pill buttons, no pill badges, no score ring/circle.
+- **Spacing**: 4/8px scale (`--space-1` … `--space-8`).
+- **Type scale** (system font, 16px base): 28px page title, 20px section
+  heading, 16px body, 14px secondary/hint, 13px chip. Tabular numbers
+  for scores/stats/points.
+- **Buttons**: normal sizes, min-height 44px (48px primary actions),
+  primary = filled primary, secondary = white + 1px strong border,
+  ghost = text button. Focus: 2px primary outline, 2px offset.
+- **Icons**: inline SVG line icons only (brand shield-check mark,
+  stroke 1.8, `currentColor`). No emoji icons anywhere.
+- **Result**: flat score block (large tabular number + `/100`, 4px
+  semantic left border), thin flat meter bar, signals as divider rows
+  with right-aligned points; critical/positive rows get a semantic
+  left border + tint. Level always also written as text.
+- **Header**: white flat bar, 1px bottom border, brand mark + name left,
+  segmented English | தமிழ் control right; account nav as plain
+  secondary buttons under a hairline. Intro is plain text on the page
+  background — steps as a numbered list with hairline separators.
+- **Dark mode**: `prefers-color-scheme: dark` token set above (new in
+  this redesign; the app had no dark mode before). All text pairs
+  verified AA in both schemes.
+- Accessibility unchanged and kept: AA contrast, visible focus,
+  ≥44px targets, labels, aria-live result, meter aria, reduced motion,
+  skip link, mobile-first fluid layout (max content width 820px).
+
+### 14.3 AI-look elements removed
+
+Blue gradient hero → flat white header + plain intro; translucent white
+chips on the gradient → hairline step list; pill buttons → 6px radius
+rectangles; saturated pill badges → outlined tinted chips; score circle
+ring → flat score block; blue-tinted neutrals (`#f4f6fb`, `#17203a`) →
+neutral greys; tinted stat cards → bordered stat cells with dividers;
+boxed signal/report cards → divider rows; oversized hero type → 28px
+tool title; shadow tokens → removed; hardcoded level hexes in JS →
+semantic CSS variables (so dark mode works).
+
+### 14.4 Verification
+
+- `test/design.test.js` (in `npm test`): scans `public/` CSS/HTML/JS for
+  gradients, emoji icons, shadow/glow, pill radius on buttons/badges and
+  hardcoded brand hexes; asserts primary/semantic tokens exist in CSS
+  and in this document, dark-mode block present, inline SVG brand mark
+  present, theme colours match the primary.
+- Full suite green; production smoke locally (health, home, trust pages,
+  guest check in English and Tamil).
+- Honest limit: owner's phone visual check still pending; not claimed.

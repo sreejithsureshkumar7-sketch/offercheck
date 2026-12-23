@@ -7,11 +7,12 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/api.test.js test/postgres.test.js test/realworld.test.js test/language.test.js",
+    "test": "node --test test/api.test.js test/postgres.test.js test/realworld.test.js test/language.test.js test/design.test.js",
     "test:sqlite": "node --test test/api.test.js",
     "test:postgres": "node --test test/postgres.test.js",
     "test:realworld": "node --test test/realworld.test.js",
-    "test:language": "node --test test/language.test.js"
+    "test:language": "node --test test/language.test.js",
+    "test:design": "node --test test/design.test.js"
   },
   "version": "1.1.0",
   "dependencies": {

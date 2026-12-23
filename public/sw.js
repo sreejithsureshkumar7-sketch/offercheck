@@ -2,7 +2,7 @@
 // OfferCheck offline shell. Caches ONLY the app shell (pages/CSS/JS/icons).
 // API responses are never cached: checking needs the server, and the UI
 // says so honestly when offline.
-const CACHE = 'offercheck-shell-v2';
+const CACHE = 'offercheck-shell-v3';
 const SHELL = ['/', '/privacy', '/terms', '/about', '/styles.css', '/i18n.js', '/app.js',
   '/icon.svg', '/icon-192.png', '/manifest.webmanifest'];
 

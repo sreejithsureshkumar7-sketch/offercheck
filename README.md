@@ -1,9 +1,32 @@
 # OfferCheck — Check before you pay (by CodeQor)
 
 **Live: https://offercheck-codeqor.onrender.com** (deployed by Sreejith himself,
-23 Dec 2026, Neon Postgres + Render free). The real-world upgrade and the
-English/Tamil language upgrade below are built + tested locally and are
-**not pushed/deployed yet** — owner approval required before they go live.
+23 Dec 2026, Neon Postgres + Render free). The real-world upgrade, the
+English/Tamil language upgrade and the developer-grade redesign below are
+built + tested locally and are **not pushed/deployed yet** — owner approval
+required before they go live.
+
+## Developer-grade redesign (23 Dec 2026, night)
+
+Owner feedback: the app looked AI-made. UI/UX Designer Team first
+(DESIGN.md §14: reference analysis of real verification/fintech tools +
+design system), then Frontend implemented across every screen.
+
+- Flat white surfaces, 1px borders, **no gradients, no shadows/glow, no
+  pill buttons/badges, no score circle, no emoji icons** (inline SVG
+  line-icon brand mark instead).
+- One purpose-chosen primary colour — deep teal-green `#0e5a4d`
+  ("checked before you pay", 8.11:1 on white) — plus neutral greys and
+  semantic risk colours only (success/warning/high/danger).
+- Plain header bar with segmented English | தமிழ் control, hairline step
+  list, rectangular 44px+ buttons, divider-row signals/reports, outlined
+  status chips, flat score block + thin meter, bordered stat cells.
+- Dark mode added (`prefers-color-scheme`), AA contrast verified in both
+  schemes; accessibility, PWA, English/தமிழ் and all features preserved;
+  no backend/schema change.
+- New automated design guard (`npm run test:design`, 6 tests) scans
+  `public/` for gradients, shadows, emoji icons, pill radius and the old
+  blue palette so the AI look cannot creep back.
 
 ## Language — English and Tamil only (23 Dec 2026, night)
 
@@ -213,6 +236,7 @@ current-problem-project/
   test/postgres.test.js Testing — Postgres suite via pg-mem (no cloud account needed)
   test/realworld.test.js Testing — trust pages, PWA/SEO, headers, feedback, rate limit
   test/language.test.js Testing — EN/TA completeness, switcher, Tanglish audit, TA check
+  test/design.test.js   Testing — design guard: flat, one primary, no AI-look elements
   render.yaml        Deploy — Render Blueprint (Neon DATABASE_URL via dashboard)
   Dockerfile         Deploy — production image, npm ci --omit=dev
   DEPLOY.md          Deploy — Tanglish Neon + Render free-route guide
@@ -277,14 +301,16 @@ first start, then register/login normally. Never commit a real `.env`.
 npm test
 ```
 
-Result on 23 Dec 2026 (language upgrade): **43 tests, 43 pass, 0 fail**
+Result on 23 Dec 2026 (developer-grade redesign): **49 tests, 49 pass, 0 fail**
 — SQLite suite 20/20 (`npm run test:sqlite`) + Postgres suite 6/6
 (`npm run test:postgres`, pg-mem in-process Postgres) + real-world suite
 8/8 (`npm run test:realworld`: trust pages, share/PWA/SEO files, security
 headers, feedback submit/redact/admin/delete, validation, rate-limit 429)
 + language suite 9/9 (`npm run test:language`: EN/TA key completeness,
 Tamil-script check, Tanglish audit, switcher, guest check/samples/errors/
-feedback in both languages).
+feedback in both languages) + design suite 6/6 (`npm run test:design`:
+no gradients/shadows/emoji/pills/old palette, primary + semantic tokens,
+SVG brand mark, dark-mode tokens).
 Production smoke locally (`NODE_ENV=production`, PORT): health, home,
 privacy/terms/about, manifest, service worker, robots, sitemap, icon all
 200; HSTS + CSP present; guest check scored correctly.

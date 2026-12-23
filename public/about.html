@@ -5,22 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>About — CodeQor — OfferCheck by CodeQor</title>
   <meta name="description" content="OfferCheck by CodeQor: a simple checker that helps students avoid fee traps.">
-  <meta name="theme-color" content="#2456d6">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0e5a4d">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17191c">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body data-title-key="title.about" data-meta-key="meta.about">
   <a class="skipLink" href="#main" data-i18n="skip.content">Skip to content</a>
-  <header class="hero">
-    <div class="heroTop">
-      <p class="brand"><a class="brandLink" href="/">OfferCheck <span data-i18n="brand.by">by CodeQor</span></a></p>
+  <header class="siteHeader">
+    <div class="headerInner">
+    <div class="headerBar">
+      <p class="brand"><a class="brandLink" href="/"><svg class="brandMark" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.5V11c0 4.6-3 7.7-7 9.5C8 18.7 5 15.6 5 11V5.5z"/><path d="M9 11.5l2.2 2.2L15.5 9.5"/></svg>OfferCheck <span data-i18n="brand.by">by CodeQor</span></a></p>
       <div class="langSwitch" role="group" data-i18n-aria="lang.label" aria-label="Language">
-        <button type="button" class="btn small light" data-lang-btn="en" aria-pressed="true">English</button>
-        <button type="button" class="btn small light" data-lang-btn="ta" aria-pressed="false" lang="ta">தமிழ்</button>
+        <button type="button" class="btn small" data-lang-btn="en" aria-pressed="true">English</button>
+        <button type="button" class="btn small" data-lang-btn="ta" aria-pressed="false" lang="ta">தமிழ்</button>
       </div>
     </div>
-    <h1 data-i18n="about.h1">About — CodeQor</h1>
+    <div class="intro"><h1 data-i18n="about.h1">About — CodeQor</h1></div>
+    </div>
   </header>
   <main id="main">
     <section class="card">
