@@ -3,343 +3,335 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OfferCheck by CodeQor — Pay panna munnadi check pannu</title>
-  <meta name="description" content="Internship/training offer message paste pannu — fee, mandatory, final-day risk signals + verify steps simple Tanglish-la. Company-a scam nu solladhu. Guest check free, login theva illa.">
+  <title>OfferCheck by CodeQor — Check before you pay</title>
+  <meta name="description" content="Paste an internship or training offer message to check fee, mandatory and final-day risk signals with verification steps, in English or Tamil. It never labels a company a scam. Guest checking is free; no login needed.">
   <link rel="canonical" href="https://offercheck-codeqor.onrender.com/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OfferCheck by CodeQor">
-  <meta property="og:title" content="OfferCheck — Pay panna munnadi check pannu">
-  <meta property="og:description" content="Offer message-la risk signals check pannu, verify panni apram decide pannu. Company verdict illa, signals dhaan.">
+  <meta property="og:title" content="OfferCheck by CodeQor — Check before you pay">
+  <meta property="og:description" content="Paste an internship or training offer message to check fee, mandatory and final-day risk signals with verification steps, in English or Tamil. It never labels a company a scam. Guest checking is free; no login needed.">
   <meta property="og:url" content="https://offercheck-codeqor.onrender.com/">
   <meta property="og:image" content="https://offercheck-codeqor.onrender.com/icon-512.png">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="OfferCheck — Pay panna munnadi check pannu">
-  <meta name="twitter:description" content="Internship/training offer risk signals check pannu. Guest check free.">
+  <meta name="twitter:title" content="OfferCheck by CodeQor — Check before you pay">
+  <meta name="twitter:description" content="Paste an internship or training offer message to check fee, mandatory and final-day risk signals with verification steps, in English or Tamil. It never labels a company a scam. Guest checking is free; no login needed.">
   <meta name="theme-color" content="#2456d6">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/styles.css">
 </head>
-<body>
-  <a class="skipLink" href="#checker">Checker-ku po</a>
+<body data-title-key="title.home" data-meta-key="meta.home">
+  <a class="skipLink" href="#checker" data-i18n="skip.checker">Skip to the checker</a>
   <header class="hero">
-    <p class="brand">OfferCheck <span>by CodeQor</span></p>
-    <h1>Pay panna munnadi, check pannu.</h1>
-    <p class="sub">Internship / training offer message vandhucha? Fee, "mandatory", "final day" nu solrangala?
-      Message paste pannu — risk signals + verify panna vendiya steps simple-a sollum.
-      Idhu company-a "scam" nu solladhu; signals dhaan check pannum.</p>
+    <div class="heroTop">
+      <p class="brand">OfferCheck <span data-i18n="brand.by">by CodeQor</span></p>
+      <div class="langSwitch" role="group" data-i18n-aria="lang.label" aria-label="Language">
+        <button type="button" class="btn small light" data-lang-btn="en" aria-pressed="true">English</button>
+        <button type="button" class="btn small light" data-lang-btn="ta" aria-pressed="false" lang="ta">தமிழ்</button>
+      </div>
+    </div>
+    <h1 data-i18n="hero.title">Check before you pay.</h1>
+    <p class="sub" data-i18n="hero.sub">Did you receive an internship or training offer message? Does it say &quot;mandatory&quot; or &quot;final day&quot;? Paste the message — OfferCheck shows the risk signals and the verification steps in simple words. It never labels a company a &quot;scam&quot;; it only checks signals in the message.</p>
     <ol class="heroSteps">
-      <li><strong>1</strong> Message paste pannu</li>
-      <li><strong>2</strong> Risk signals paaru</li>
-      <li><strong>3</strong> Verify panni decide pannu</li>
+      <li><strong>1</strong> <span data-i18n="hero.step1">Paste the message</span></li>
+      <li><strong>2</strong> <span data-i18n="hero.step2">See the risk signals</span></li>
+      <li><strong>3</strong> <span data-i18n="hero.step3">Verify, then decide</span></li>
     </ol>
-    <p class="heroCta"><a class="btn primary heroBtn" href="#checker">Offer check pannu</a>
-      <button type="button" id="installBtn" class="btn light hidden">App install pannu</button></p>
-    <p class="hint heroHint">Guest check free · Login theva illa · Message save aagadhu</p>
-    <nav class="topNav" aria-label="Account">
-      <span id="authStatus">Guest mode — login pannama check panna mudiyum</span>
+    <p class="heroCta"><a class="btn primary heroBtn" href="#checker" data-i18n="hero.cta">Check an offer</a>
+      <button type="button" id="installBtn" class="btn light hidden" data-i18n="install">Install the app</button></p>
+    <p class="hint heroHint" data-i18n="hero.hint">Guest checking is free · No login needed · Your message is not saved</p>
+    <nav class="topNav" data-i18n-aria="nav.accountAria" aria-label="Account">
+      <span id="authStatus" data-i18n="auth.guestStatus">Guest mode — you can check without logging in</span>
       <span class="navBtns">
-        <button type="button" id="navLoginBtn" class="btn small light">Login</button>
-        <button type="button" id="navRegisterBtn" class="btn small light">Register</button>
-        <button type="button" id="navDashboardBtn" class="btn small light hidden">My Dashboard</button>
-        <button type="button" id="navAdminBtn" class="btn small light hidden">Admin</button>
-        <button type="button" id="logoutBtn" class="btn small light hidden">Logout</button>
+        <button type="button" id="navLoginBtn" class="btn small light" data-i18n="nav.login">Log in</button>
+        <button type="button" id="navRegisterBtn" class="btn small light" data-i18n="nav.register">Register</button>
+        <button type="button" id="navDashboardBtn" class="btn small light hidden" data-i18n="nav.dashboard">My Dashboard</button>
+        <button type="button" id="navAdminBtn" class="btn small light hidden" data-i18n="nav.admin">Admin</button>
+        <button type="button" id="logoutBtn" class="btn small light hidden" data-i18n="nav.logout">Log out</button>
       </span>
     </nav>
   </header>
 
-  <div id="wakeBanner" class="banner hidden" role="status">Server ezhundhukudhu… first open konjam time aagum. Page close pannadha, wait pannu.</div>
-  <div id="offlineBanner" class="banner warn hidden" role="alert">Internet illa pola. Page open aagum, aana check panna server venum — connection vandha apram try pannu.</div>
+  <div id="wakeBanner" class="banner hidden" role="status" data-i18n="banner.wake">The server is waking up… the first open can take a little time. Please keep this page open and wait.</div>
+  <div id="offlineBanner" class="banner warn hidden" role="alert" data-i18n="banner.offline">You appear to be offline. The page opens, but checking needs the server — please try again when your connection returns.</div>
 
   <main>
     <section class="card hidden" id="authCard">
-      <h2 id="authTitle">Login</h2>
+      <h2 id="authTitle" data-i18n="auth.login">Log in</h2>
       <form id="authForm" novalidate>
         <div id="nameRow" class="hidden">
-          <label for="authName">Name</label>
-          <input id="authName" type="text" maxlength="60" autocomplete="name" placeholder="Un name">
+          <label for="authName" data-i18n="auth.name">Name</label>
+          <input id="authName" type="text" maxlength="60" autocomplete="name" data-i18n-placeholder="auth.namePh" placeholder="Your name">
         </div>
-        <label for="authEmail">Email</label>
+        <label for="authEmail" data-i18n="auth.email">Email</label>
         <input id="authEmail" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com">
-        <label for="authPassword">Password (minimum 8 characters)</label>
-        <input id="authPassword" type="password" maxlength="128" autocomplete="current-password" placeholder="Password">
+        <label for="authPassword" data-i18n="auth.passwordLabel">Password (minimum 8 characters)</label>
+        <input id="authPassword" type="password" maxlength="128" autocomplete="current-password" data-i18n-placeholder="auth.passwordPh" placeholder="Password">
         <p id="authError" class="error" role="alert"></p>
-        <button type="submit" id="authSubmitBtn" class="btn primary">Login</button>
-        <button type="button" id="authSwitchBtn" class="btn ghost">Account illa? Register pannu</button>
-        <button type="button" id="authCloseBtn" class="btn ghost">Close</button>
+        <button type="submit" id="authSubmitBtn" class="btn primary" data-i18n="auth.login">Log in</button>
+        <button type="button" id="authSwitchBtn" class="btn ghost" data-i18n="auth.switchToRegister">No account? Register</button>
+        <button type="button" id="authCloseBtn" class="btn ghost" data-i18n="auth.close">Close</button>
       </form>
-      <p class="hint">Login panna, check history + un reports dashboard-la save aagum.
-        Guest-a check pannalum work aagum, history save aagadhu.</p>
+      <p class="hint" data-i18n="auth.hint">When you log in, your check history and reports are saved in your dashboard. Guest checking also works, but history is not saved.</p>
     </section>
 
     <section class="card hidden" id="dashboardCard">
-      <h2>My Dashboard</h2>
+      <h2 data-i18n="dashboard.title">My Dashboard</h2>
       <p id="dashboardHello" class="hint"></p>
-      <h3>En check history</h3>
+      <h3 data-i18n="dashboard.history">My check history</h3>
       <ul id="historyList" class="reports"></ul>
       <p id="historyEmpty" class="hint"></p>
-      <h3>En reports</h3>
+      <h3 data-i18n="dashboard.myReports">My reports</h3>
       <ul id="myReportList" class="reports"></ul>
       <p id="myReportEmpty" class="hint"></p>
 
       <div id="editReportBox" class="saveBox hidden">
-        <h3>Report edit pannu</h3>
-        <label for="editCompany">Company name</label>
+        <h3 data-i18n="edit.title">Edit report</h3>
+        <label for="editCompany" data-i18n="common.companyName">Company name</label>
         <input id="editCompany" type="text" maxlength="80">
-        <label for="editCategory">Type</label>
+        <label for="editCategory" data-i18n="common.type">Type</label>
         <select id="editCategory">
-          <option value="internship">Internship</option>
-          <option value="training">Training</option>
-          <option value="job">Job</option>
-          <option value="course">Course</option>
-          <option value="other">Other</option>
+          <option value="internship" data-i18n="category.internship">Internship</option>
+          <option value="training" data-i18n="category.training">Training</option>
+          <option value="job" data-i18n="category.job">Job</option>
+          <option value="course" data-i18n="category.course">Course</option>
+          <option value="other" data-i18n="category.other">Other</option>
         </select>
-        <label for="editSummary">Short summary</label>
+        <label for="editSummary" data-i18n="common.summary">Short summary</label>
         <input id="editSummary" type="text" maxlength="500">
-        <button type="button" id="editSaveBtn" class="btn">Save changes</button>
-        <button type="button" id="editCancelBtn" class="btn ghost">Cancel</button>
+        <button type="button" id="editSaveBtn" class="btn" data-i18n="edit.save">Save changes</button>
+        <button type="button" id="editCancelBtn" class="btn ghost" data-i18n="common.cancel">Cancel</button>
         <p id="editMsg" class="hint" role="status"></p>
       </div>
 
       <div class="saveBox">
-        <h3>Account settings</h3>
-        <label for="currentPassword">Current password</label>
+        <h3 data-i18n="account.settings">Account settings</h3>
+        <label for="currentPassword" data-i18n="account.currentPassword">Current password</label>
         <input id="currentPassword" type="password" maxlength="128" autocomplete="current-password">
-        <label for="newPassword">New password (minimum 8 characters)</label>
+        <label for="newPassword" data-i18n="account.newPassword">New password (minimum 8 characters)</label>
         <input id="newPassword" type="password" maxlength="128" autocomplete="new-password">
-        <button type="button" id="changePasswordBtn" class="btn">Password change pannu</button>
-        <button type="button" id="exportMyDataBtn" class="btn ghost">En data export (JSON)</button>
+        <button type="button" id="changePasswordBtn" class="btn" data-i18n="account.changePassword">Change password</button>
+        <button type="button" id="exportMyDataBtn" class="btn ghost" data-i18n="account.export">Export my data (JSON)</button>
         <p id="accountMsg" class="hint" role="status"></p>
-        <h3>Account delete</h3>
-        <p class="hint">Account delete panna history delete aagum, reports anonymous aagidum. Confirm panna password podu.</p>
-        <label for="deletePassword">Password</label>
+        <h3 data-i18n="account.deleteTitle">Delete account</h3>
+        <p class="hint" data-i18n="account.deleteHint">Deleting your account deletes your history and makes your reports anonymous. Enter your password to confirm.</p>
+        <label for="deletePassword" data-i18n="account.password">Password</label>
         <input id="deletePassword" type="password" maxlength="128" autocomplete="current-password">
-        <button type="button" id="deleteAccountBtn" class="btn dangerBtn">Account delete pannu</button>
+        <button type="button" id="deleteAccountBtn" class="btn dangerBtn" data-i18n="account.deleteBtn">Delete my account</button>
       </div>
     </section>
 
     <section class="card hidden" id="adminCard">
-      <h2>Admin — Report moderation</h2>
-      <p class="hint">Pending reports review panni approve / reject pannu. Approved reports dhaan public list-la varum.</p>
+      <h2 data-i18n="admin.title">Admin — Report moderation</h2>
+      <p class="hint" data-i18n="admin.hint">Review pending reports and approve or reject them. Only approved reports appear in the public list.</p>
       <div id="adminStats" class="stats"></div>
       <form id="adminFilterForm" class="searchRow">
-        <input id="adminQ" type="search" placeholder="Company / summary search" aria-label="Search admin reports">
-        <select id="adminStatus" aria-label="Status filter">
-          <option value="pending">Pending</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Rejected</option>
-          <option value="all">All</option>
+        <input id="adminQ" type="search" data-i18n-placeholder="admin.searchPh" placeholder="Search company / summary" data-i18n-aria="admin.searchAria" aria-label="Search admin reports">
+        <select id="adminStatus" data-i18n-aria="admin.statusAria" aria-label="Status filter">
+          <option value="pending" data-i18n="status.pending">Pending</option>
+          <option value="approved" data-i18n="status.approved">Approved</option>
+          <option value="rejected" data-i18n="status.rejected">Rejected</option>
+          <option value="all" data-i18n="status.all">All</option>
         </select>
-        <button type="submit" class="btn">Search</button>
+        <button type="submit" class="btn" data-i18n="common.search">Search</button>
       </form>
       <ul id="adminReportList" class="reports"></ul>
       <p id="adminEmpty" class="hint"></p>
-      <h3>User feedback</h3>
+      <h3 data-i18n="admin.feedback">User feedback</h3>
       <ul id="adminFeedbackList" class="reports"></ul>
       <p id="adminFeedbackEmpty" class="hint"></p>
-      <h3>Registered users</h3>
+      <h3 data-i18n="admin.users">Registered users</h3>
       <ul id="adminUserList" class="reports"></ul>
     </section>
+
     <section class="card" id="checker">
-      <h2>1. Offer message check pannu</h2>
-      <label for="message">Offer message paste pannu (name, phone number remove pannidu)</label>
-      <textarea id="message" rows="6" maxlength="5000"
-        placeholder="Example: Congratulations, you are selected. Mandatory training. Registration fee Rs 1594. Final day to pay..."></textarea>
-      <p class="hint"><span id="charCount">0</span>/5000 characters. Check panna message save aagadhu.</p>
+      <h2 data-i18n="checker.title">1. Check an offer message</h2>
+      <label for="message" data-i18n="checker.label">Paste the offer message (remove names and phone numbers)</label>
+      <textarea id="message" rows="6" maxlength="5000" data-i18n-placeholder="checker.ph" placeholder="Example: Congratulations, you are selected. Mandatory training. Registration fee Rs 1594. Final day to pay…"></textarea>
+      <p class="hint"><span id="charCount">0</span><span data-i18n="checker.charHint">/5000 characters. Your message is not saved when you check.</span></p>
 
       <div class="samples">
-        <button type="button" id="sampleRisky" class="btn ghost">Sample: fee + final day message</button>
-        <button type="button" id="sampleSafe" class="btn ghost">Sample: normal offer</button>
-        <button type="button" id="sampleCritical" class="btn ghost">Sample: OTP / APK ketanga</button>
-        <button type="button" id="clearBtn" class="btn ghost">Clear</button>
+        <button type="button" id="sampleRisky" class="btn ghost" data-i18n="sample.risky">Sample: fee + final-day message</button>
+        <button type="button" id="sampleSafe" class="btn ghost" data-i18n="sample.safe">Sample: normal offer</button>
+        <button type="button" id="sampleCritical" class="btn ghost" data-i18n="sample.critical">Sample: OTP / APK asked</button>
+        <button type="button" id="clearBtn" class="btn ghost" data-i18n="common.clear">Clear</button>
       </div>
 
       <fieldset>
-        <legend>Message-la illaama, unakku theriyum-na tick pannu</legend>
-        <label class="check"><input type="checkbox" data-answer="feeAsked"> Fee ketanga (registration / training / certificate / deposit)</label>
-        <label class="check"><input type="checkbox" data-answer="personalPayment"> Personal UPI / QR / GPay-la pay panna sonnanga</label>
-        <label class="check"><input type="checkbox" data-answer="mandatoryOrSelected"> "Mandatory" / apply pannama "selected" sonnanga</label>
-        <label class="check"><input type="checkbox" data-answer="urgency"> "Final day" / ippove pay panna pressure</label>
-        <label class="check"><input type="checkbox" data-answer="guaranteedOrHighStipend"> Guaranteed job / romba adhiga stipend promise</label>
-        <label class="check"><input type="checkbox" data-answer="unofficialContact"> WhatsApp / Telegram / Gmail mattum dhaan contact</label>
-        <label class="check"><input type="checkbox" data-answer="noOfficialPresence"> Company official website / address kandupudikka mudiyala</label>
-        <label class="check"><input type="checkbox" data-answer="vagueRole"> Enna work, evlo naal — clear-a sollala</label>
-        <label class="check"><input type="checkbox" data-answer="collegeNameClaim"> College / government / institute name use pannirukanga</label>
-        <label class="check"><input type="checkbox" data-answer="sensitiveDetailsAsked"> OTP / password / bank / Aadhaar / PAN ketanga</label>
-        <label class="check"><input type="checkbox" data-answer="installAppAsked"> APK / AnyDesk madhiri app install panna sonnanga</label>
+        <legend data-i18n="checker.riskLegend">Tick anything you know that is not in the message</legend>
+        <label class="check"><input type="checkbox" data-answer="feeAsked"><span data-i18n="q.feeAsked">A fee was asked (registration / training / certificate / deposit)</span></label>
+        <label class="check"><input type="checkbox" data-answer="personalPayment"><span data-i18n="q.personalPayment">They asked me to pay to a personal UPI / QR / GPay</span></label>
+        <label class="check"><input type="checkbox" data-answer="mandatoryOrSelected"><span data-i18n="q.mandatoryOrSelected">They said &quot;mandatory&quot;, or &quot;selected&quot; without my applying</span></label>
+        <label class="check"><input type="checkbox" data-answer="urgency"><span data-i18n="q.urgency">&quot;Final day&quot; pressure to pay immediately</span></label>
+        <label class="check"><input type="checkbox" data-answer="guaranteedOrHighStipend"><span data-i18n="q.guaranteedOrHighStipend">Guaranteed job / very high stipend promised</span></label>
+        <label class="check"><input type="checkbox" data-answer="unofficialContact"><span data-i18n="q.unofficialContact">Contact is only WhatsApp / Telegram / Gmail</span></label>
+        <label class="check"><input type="checkbox" data-answer="noOfficialPresence"><span data-i18n="q.noOfficialPresence">I cannot find the company official website / address</span></label>
+        <label class="check"><input type="checkbox" data-answer="vagueRole"><span data-i18n="q.vagueRole">The work and duration are not explained clearly</span></label>
+        <label class="check"><input type="checkbox" data-answer="collegeNameClaim"><span data-i18n="q.collegeNameClaim">A college / government / institute name is used</span></label>
+        <label class="check"><input type="checkbox" data-answer="sensitiveDetailsAsked"><span data-i18n="q.sensitiveDetailsAsked">OTP / password / bank / Aadhaar / PAN was asked</span></label>
+        <label class="check"><input type="checkbox" data-answer="installAppAsked"><span data-i18n="q.installAppAsked">They asked me to install an APK / an app like AnyDesk</span></label>
       </fieldset>
 
       <fieldset>
-        <legend>Nalla signals (risk kammi pannum)</legend>
-        <label class="check"><input type="checkbox" data-answer="officialDomain"> Official company domain email-la irundhu vandhuchu</label>
-        <label class="check"><input type="checkbox" data-answer="collegeConfirmed"> College staff / placement cell confirm pannitanga</label>
-        <label class="check"><input type="checkbox" data-answer="noFeeStated"> "No fee" nu clear-a sollirukanga</label>
+        <legend data-i18n="checker.goodLegend">Good signals (these reduce risk)</legend>
+        <label class="check"><input type="checkbox" data-answer="officialDomain"><span data-i18n="q.officialDomain">It came from an official company-domain email</span></label>
+        <label class="check"><input type="checkbox" data-answer="collegeConfirmed"><span data-i18n="q.collegeConfirmed">College staff / placement cell confirmed it</span></label>
+        <label class="check"><input type="checkbox" data-answer="noFeeStated"><span data-i18n="q.noFeeStated">It clearly says &quot;no fee&quot;</span></label>
       </fieldset>
 
-      <button type="button" id="checkBtn" class="btn primary">Check pannu</button>
+      <button type="button" id="checkBtn" class="btn primary" data-i18n="checker.check">Check</button>
       <p id="checkError" class="error" role="alert"></p>
     </section>
 
     <section class="card hidden" id="resultCard" aria-live="polite">
-      <h2 id="resultHeading" tabindex="-1">2. Result</h2>
+      <h2 id="resultHeading" tabindex="-1" data-i18n="result.title">2. Result</h2>
       <div class="scoreRow">
         <div class="scoreCircle"><span id="scoreNum">0</span><small>/100</small></div>
         <div>
           <p id="levelLabel" class="level"></p>
-          <p class="hint">Score = message-la irukura risk signals oda total. Company pathina verdict illa.</p>
+          <p class="hint" data-i18n="result.scoreNote">The score is the total of risk signals in the message. It is not a verdict on the company.</p>
         </div>
       </div>
-      <div class="meter" role="meter" aria-label="Risk signal score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="meterFill"></div></div>
-      <h3>Signals found</h3>
+      <div class="meter" role="meter" data-i18n-aria="result.meterAria" aria-label="Risk signal score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="meterFill"></div></div>
+      <h3 data-i18n="result.signalsFound">Signals found</h3>
       <ul id="signalList" class="signals"></ul>
-      <h3>Verify panna vendiya steps</h3>
+      <h3 data-i18n="result.verifySteps">Verification steps</h3>
       <ol id="checklist"></ol>
       <details class="explainBox">
-        <summary>Score eppadi varudhu?</summary>
-        <p>Ovvoru risk signal-kum points iruku (fee ketta +30, personal UPI +20,
-          final-day pressure +12 madhiri). Nalla signals points kammi pannum
-          (college confirm panna −15). OTP/APK madhiri critical signal irundha
-          score kammi-a irundhalum "High caution" dhaan varum. Score 0–100
-          range-la dhaan kaatum. <strong>Idhu company pathina verdict illa</strong> —
-          message-la evlo risk signals iruku nu dhaan sollum.</p>
+        <summary data-i18n="result.explainTitle">How is the score calculated?</summary>
+        <p data-i18n="result.explainBody">Each risk signal adds points (for example, a fee asked before joining is +30, payment to a personal UPI is +20, final-day pressure is +12). Good signals reduce points (college confirmation is −15). If a critical signal such as OTP or APK is present, the result is at least &quot;High caution&quot; even when the score is low. The score is shown in the range 0–100. This is not a verdict on the company — it only shows how many risk signals are in the message.</p>
       </details>
       <div class="saveBox">
-        <h3>Indha result share pannu</h3>
-        <p class="hint">Summary mattum share aagum — paste panna message, un details share aagadhu.</p>
-        <button type="button" id="shareWhatsAppBtn" class="btn">WhatsApp-la share pannu</button>
-        <button type="button" id="copyResultBtn" class="btn ghost">Summary copy pannu</button>
-        <button type="button" id="shareResultBtn" class="btn ghost">Share…</button>
+        <h3 data-i18n="share.title">Share this result</h3>
+        <p class="hint" data-i18n="share.hint">Only the summary is shared — the pasted message and your details are never shared.</p>
+        <button type="button" id="shareWhatsAppBtn" class="btn" data-i18n="share.whatsapp">Share on WhatsApp</button>
+        <button type="button" id="copyResultBtn" class="btn ghost" data-i18n="share.copy">Copy summary</button>
+        <button type="button" id="shareResultBtn" class="btn ghost" data-i18n="share.share">Share…</button>
         <p id="shareMsg" class="hint" role="status"></p>
       </div>
       <div class="saveBox">
-        <h3>Result wrong-a?</h3>
-        <p class="hint">Score / signal thappu nu theriyudha? Sollu, fix panna help aagum.
-          Personal details poda dha.</p>
-        <label for="resultFeedbackText">Enna wrong / enna correct?</label>
-        <textarea id="resultFeedbackText" rows="3" maxlength="1000"
-          placeholder="Example: College confirm panniyum fee signal adhigam kaatuchu"></textarea>
-        <button type="button" id="sendResultFeedbackBtn" class="btn ghost">Feedback anupu</button>
-        <button type="button" id="helpfulBtn" class="btn ghost">Result helpful-a irundhuchu</button>
+        <h3 data-i18n="resultFeedback.title">Is this result wrong?</h3>
+        <p class="hint" data-i18n="resultFeedback.hint">Does the score or a signal look wrong? Tell us — it helps us fix it. Do not enter personal details.</p>
+        <label for="resultFeedbackText" data-i18n="resultFeedback.label">What is wrong / what is correct?</label>
+        <textarea id="resultFeedbackText" rows="3" maxlength="1000" data-i18n-placeholder="resultFeedback.ph" placeholder="Example: The college confirmed it, but the fee signal still looks too high"></textarea>
+        <button type="button" id="sendResultFeedbackBtn" class="btn ghost" data-i18n="resultFeedback.send">Send feedback</button>
+        <button type="button" id="helpfulBtn" class="btn ghost" data-i18n="resultFeedback.helpful">This result was helpful</button>
         <p id="resultFeedbackMsg" class="hint" role="status"></p>
       </div>
       <p id="disclaimer" class="hint"></p>
       <p id="historyNote" class="hint"></p>
 
       <div class="saveBox">
-        <h3>Anonymous report save pannalama? (optional)</h3>
-        <p class="hint">Message save aagadhu. Signals + score mattum save aagum. Name/phone save aagadhu.
-          Report admin review apram dhaan public list-la varum, "user-reported, unverified" nu dhaan kaatum.</p>
-        <label for="companyLabel">Company name (optional, theriyum-na mattum)</label>
-        <input id="companyLabel" type="text" maxlength="80" placeholder="Example: ABC Training">
-        <label for="category">Type</label>
+        <h3 data-i18n="save.title">Save an anonymous report? (optional)</h3>
+        <p class="hint" data-i18n="save.hint">Your message is not saved. Only the signals and score are saved. Your name and phone number are not saved. The report appears in the public list only after admin review, labelled &quot;user-reported, unverified&quot;.</p>
+        <label for="companyLabel" data-i18n="save.companyLabel">Company name (optional, only if you know it)</label>
+        <input id="companyLabel" type="text" maxlength="80" data-i18n-placeholder="save.companyPh" placeholder="Example: ABC Training">
+        <label for="category" data-i18n="common.type">Type</label>
         <select id="category">
-          <option value="internship">Internship</option>
-          <option value="training">Training</option>
-          <option value="job">Job</option>
-          <option value="course">Course</option>
-          <option value="other">Other</option>
+          <option value="internship" data-i18n="category.internship">Internship</option>
+          <option value="training" data-i18n="category.training">Training</option>
+          <option value="job" data-i18n="category.job">Job</option>
+          <option value="course" data-i18n="category.course">Course</option>
+          <option value="other" data-i18n="category.other">Other</option>
         </select>
-        <label for="summary">Short summary (optional, personal details poda dha)</label>
-        <input id="summary" type="text" maxlength="500" placeholder="Example: Fee Rs 1500 ketanga, final day sonnanga">
-        <button type="button" id="saveBtn" class="btn">Anonymous report save pannu</button>
+        <label for="summary" data-i18n="save.summaryLabel">Short summary (optional, no personal details)</label>
+        <input id="summary" type="text" maxlength="500" data-i18n-placeholder="save.summaryPh" placeholder="Example: A fee of Rs 1500 was asked, with a final-day deadline">
+        <button type="button" id="saveBtn" class="btn" data-i18n="save.btn">Save anonymous report</button>
         <p id="saveMsg" class="hint" role="status"></p>
       </div>
     </section>
 
     <section class="card">
-      <h2>3. Company-ku anupura verification message</h2>
-      <p class="hint">Copy panni anupu. Genuine company answer pannum; pressure mattum pandravanga answer panna maattanga.</p>
-      <textarea id="templateCompany" rows="7" readonly>Vanakkam, unga internship/training offer pathi confirm panna virumburen.
-1) Idhu internship-a, illa paid course-a? Total fee evlo, adhu enna cover pannum?
-2) Unga official company website address enna? Indha role anga list aagiruka?
-3) Official company domain email-la irundhu offer details anupa mudiyuma?
-4) En college placement cell confirm panna apram dhaan naan decide pannuven. Adhu ok-va?
-Nandri.</textarea>
-      <button type="button" class="btn ghost copyBtn" data-copy="templateCompany">Copy message</button>
+      <h2 data-i18n="templates.title">3. Verification message to send the company</h2>
+      <p class="hint" data-i18n="templates.hint">Copy and send it. A genuine company will answer; those who only apply pressure will not.</p>
+      <textarea id="templateCompany" rows="7" readonly data-i18n-value="templates.companyText">Hello, I would like to confirm your internship/training offer.
+1) Is this an internship or a paid course? What is the total fee, and what does it cover?
+2) What is your official company website address? Is this role listed there?
+3) Can you send the offer details from an official company-domain email?
+4) I will decide only after my college placement cell confirms. Is that acceptable?
+Thank you.</textarea>
+      <button type="button" class="btn ghost copyBtn" data-copy="templateCompany" data-i18n="templates.copy">Copy message</button>
 
-      <h3>Placement cell / HOD-ku kekura message</h3>
-      <textarea id="templateCollege" rows="5" readonly>Vanakkam Mam/Sir, enakku oru internship/training offer message vandhiruku. Adhula fee kekuranga, college name-um use pannirukanga. Idhu namma college vazhiya vandhadha? Naan pay panna munnadi unga confirmation venum. Message screenshot attach panniruken. Nandri.</textarea>
-      <button type="button" class="btn ghost copyBtn" data-copy="templateCollege">Copy message</button>
+      <h3 data-i18n="templates.collegeTitle">Message to ask your placement cell / HOD</h3>
+      <textarea id="templateCollege" rows="5" readonly data-i18n-value="templates.collegeText">Hello Madam/Sir, I received an internship/training offer message. It asks for a fee and uses the college name. Did this come through our college? I need your confirmation before paying. I have attached a screenshot of the message. Thank you.</textarea>
+      <button type="button" class="btn ghost copyBtn" data-copy="templateCollege" data-i18n="templates.copy">Copy message</button>
       <p id="copyMsg" class="hint" role="status"></p>
     </section>
 
     <section class="card">
-      <h2>4. Students report panna patterns</h2>
+      <h2 data-i18n="reports.title">4. Patterns reported by students</h2>
       <div id="stats" class="stats"></div>
       <form id="searchForm" class="searchRow">
-        <input id="searchQ" type="search" placeholder="Company / summary search" aria-label="Search reports">
-        <select id="searchRisk" aria-label="Risk filter">
-          <option value="">All risk levels</option>
-          <option value="fewer">Fewer signals</option>
-          <option value="verify">Verify carefully</option>
-          <option value="high">High caution</option>
-          <option value="very_high">Very high caution</option>
+        <input id="searchQ" type="search" data-i18n-placeholder="reports.searchPh" placeholder="Search company / summary" data-i18n-aria="reports.searchAria" aria-label="Search reports">
+        <select id="searchRisk" data-i18n-aria="reports.riskAria" aria-label="Risk filter">
+          <option value="" data-i18n="levelShort.all">All risk levels</option>
+          <option value="fewer" data-i18n="levelShort.fewer">Fewer signals</option>
+          <option value="verify" data-i18n="levelShort.verify">Verify carefully</option>
+          <option value="high" data-i18n="levelShort.high">High caution</option>
+          <option value="very_high" data-i18n="levelShort.very_high">Very high caution</option>
         </select>
-        <button type="submit" class="btn">Search</button>
+        <button type="submit" class="btn" data-i18n="common.search">Search</button>
       </form>
       <ul id="reportList" class="reports"></ul>
       <p id="reportEmpty" class="hint"></p>
-      <button type="button" id="retryReportsBtn" class="btn ghost hidden">Retry — reports load pannu</button>
-      <button type="button" id="loadMoreBtn" class="btn ghost hidden">Load more reports</button>
-      <button type="button" id="exportCsvBtn" class="btn ghost">Approved reports export (CSV)</button>
+      <button type="button" id="retryReportsBtn" class="btn ghost hidden" data-i18n="reports.retry">Retry — load reports</button>
+      <button type="button" id="loadMoreBtn" class="btn ghost hidden" data-i18n="reports.loadMore">Load more reports</button>
+      <button type="button" id="exportCsvBtn" class="btn ghost" data-i18n="reports.exportCsv">Export approved reports (CSV)</button>
     </section>
 
     <section class="card">
-      <h2>Official-a verify panna links</h2>
-      <p class="hint">Company message-la varra link click pannadha. Official site neeye open pannu:</p>
+      <h2 data-i18n="official.title">Official verification links</h2>
+      <p class="hint" data-i18n="official.hint">Do not click links in the company message. Open the official site yourself:</p>
       <ul class="officialLinks">
-        <li><a href="https://internship.aicte-india.org/" target="_blank" rel="noopener noreferrer">AICTE National Internship Portal</a> — registration, application, certificate free</li>
-        <li><a href="https://www.mca.gov.in/" target="_blank" rel="noopener noreferrer">MCA (Ministry of Corporate Affairs)</a> — company registered-a nu check pannu</li>
-        <li><a href="https://pib.gov.in/" target="_blank" rel="noopener noreferrer">PIB Fact Check</a> — government / MSME / MCA claim unmaiya nu paaru</li>
-        <li><a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> — money pona report pannu, illa <a href="tel:1930">1930</a> call pannu</li>
-        <li><a href="https://sancharsaathi.gov.in/" target="_blank" rel="noopener noreferrer">Sanchar Saathi</a> — fraud call / message report pannu (Chakshu)</li>
+        <li><a href="https://internship.aicte-india.org/" target="_blank" rel="noopener noreferrer">AICTE National Internship Portal</a> <span data-i18n="official.aicteNote">— registration, application and certificate are free</span></li>
+        <li><a href="https://www.mca.gov.in/" target="_blank" rel="noopener noreferrer">MCA (Ministry of Corporate Affairs)</a> <span data-i18n="official.mcaNote">— check whether the company is registered</span></li>
+        <li><a href="https://pib.gov.in/" target="_blank" rel="noopener noreferrer">PIB Fact Check</a> <span data-i18n="official.pibNote">— check whether a government / MSME / MCA claim is true</span></li>
+        <li><a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> <span data-i18n="official.cyberNote">— report money loss, or call</span> <a href="tel:1930">1930</a><span data-i18n="official.cyberAfter">.</span></li>
+        <li><a href="https://sancharsaathi.gov.in/" target="_blank" rel="noopener noreferrer">Sanchar Saathi</a> <span data-i18n="official.sancharNote">— report fraud calls / messages (Chakshu)</span></li>
       </ul>
     </section>
 
     <section class="card" id="feedback">
-      <h2>Feedback / contact</h2>
-      <p class="hint">Suggestion, problem, illa result wrong-a? Inga sollu.
-        Personal details (phone, OTP, bank) poda dha — email/phone irundha
-        automatic-a remove aagidum, adhaala reply anupa mudiyadhu.</p>
-      <label for="feedbackKind">Type</label>
+      <h2 data-i18n="feedback.title">Feedback / contact</h2>
+      <p class="hint" data-i18n="feedback.hint">A suggestion, a problem, or a wrong result? Tell us here. Do not enter personal details (phone, OTP, bank) — any email or phone number is removed automatically, so we cannot reply.</p>
+      <label for="feedbackKind" data-i18n="feedback.type">Type</label>
       <select id="feedbackKind">
-        <option value="suggestion">Suggestion</option>
-        <option value="result_wrong">Result wrong</option>
-        <option value="problem">Problem / bug</option>
-        <option value="other">Other</option>
+        <option value="suggestion" data-i18n="feedbackKind.suggestion">Suggestion</option>
+        <option value="result_wrong" data-i18n="feedbackKind.result_wrong">Result wrong</option>
+        <option value="problem" data-i18n="feedbackKind.problem">Problem / bug</option>
+        <option value="other" data-i18n="feedbackKind.other">Other</option>
       </select>
-      <label for="generalFeedbackText">Feedback</label>
-      <textarea id="generalFeedbackText" rows="4" maxlength="1000"
-        placeholder="Un feedback inga ezhudhu (max 1000 characters)"></textarea>
-      <button type="button" id="sendGeneralFeedbackBtn" class="btn">Feedback anupu</button>
+      <label for="generalFeedbackText" data-i18n="feedback.label">Feedback</label>
+      <textarea id="generalFeedbackText" rows="4" maxlength="1000" data-i18n-placeholder="feedback.ph" placeholder="Write your feedback here (maximum 1000 characters)"></textarea>
+      <button type="button" id="sendGeneralFeedbackBtn" class="btn" data-i18n="feedback.send">Send feedback</button>
       <p id="generalFeedbackMsg" class="hint" role="status"></p>
     </section>
 
     <section class="card danger">
-      <h2>Already pay pannitiya?</h2>
+      <h2 data-i18n="rescue.title">Have you already paid?</h2>
       <ol>
-        <li>Udane <a href="tel:1930"><strong>1930</strong></a> cyber helpline-ku call pannu (seekiram call panna money freeze panna chance adhigam).</li>
-        <li><a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer"><strong>cybercrime.gov.in</strong></a>-la report pannu.</li>
-        <li>Un bank-ku solli transaction dispute / freeze keku.</li>
-        <li>Screenshots, UPI ID, transaction ID, chat ellame save pannu. Delete pannadha.</li>
-        <li>College placement cell / HOD-ku sollu — vera students-a kaapatha mudiyum.</li>
+        <li><span data-i18n="rescue.step1Before">Call the cyber helpline</span> <a href="tel:1930"><strong>1930</strong></a> <span data-i18n="rescue.step1After">immediately (calling early improves the chance of freezing the money).</span></li>
+        <li><span data-i18n="rescue.step2Before">Report at</span> <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer"><strong>cybercrime.gov.in</strong></a><span data-i18n="rescue.step2After">.</span></li>
+        <li data-i18n="rescue.step3">Tell your bank and ask for a transaction dispute / freeze.</li>
+        <li data-i18n="rescue.step4">Save screenshots, the UPI ID, transaction ID and chats. Do not delete them.</li>
+        <li data-i18n="rescue.step5">Tell your college placement cell / HOD — it can protect other students.</li>
       </ol>
-      <p class="hint">Genuine free route: AICTE National Internship Portal-la registration, application, certificate ellame free.
-        Anga apply panna fee kekuravanga pathi AICTE warning kuduthiruku.</p>
+      <p class="hint" data-i18n="rescue.hint">A genuine free route: on the AICTE National Internship Portal, registration, application and certificate are all free. AICTE has warned about people charging a fee to apply there.</p>
     </section>
   </main>
 
   <footer>
-    <nav class="footerNav" aria-label="Trust pages">
-      <a href="/privacy">Privacy</a> · <a href="/terms">Terms / Disclaimer</a> ·
-      <a href="/about">About CodeQor</a> · <a href="#feedback">Feedback</a>
+    <nav class="footerNav" data-i18n-aria="footer.trustAria" aria-label="Trust pages">
+      <a href="/privacy" data-i18n="footer.privacy">Privacy</a> ·
+      <a href="/terms" data-i18n="footer.terms">Terms / Disclaimer</a> ·
+      <a href="/about" data-i18n="footer.about">About CodeQor</a> ·
+      <a href="#feedback" data-i18n="footer.feedback">Feedback</a>
     </nav>
-    <p>OfferCheck by CodeQor — risk signals checker dhaan, legal advice illa,
-      company verdict illa. Endha company-yum "scam" nu solladhu.
-      Check panna server venum; first open konjam time aagalam.</p>
+    <p data-i18n="footer.text">OfferCheck by CodeQor — a risk-signal checker only. It is not legal advice and not a verdict on any company. It never labels any company a &quot;scam&quot;. Checking needs the server; the first open can take a little time.</p>
   </footer>
 
+  <script src="/i18n.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

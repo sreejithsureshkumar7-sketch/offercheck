@@ -7,7 +7,17 @@
 const $ = (id) => document.getElementById(id);
 
 const LEVEL_COLORS = { fewer: '#177245', verify: '#8a5a12', high: '#c2410c', very_high: '#b91c1c' };
-const LEVEL_SHORT = { fewer: 'Fewer signals', verify: 'Verify carefully', high: 'High caution', very_high: 'Very high caution' };
+// English / Tamil only (DESIGN.md §13): every string via the shared dictionary.
+const I18N = window.OfferCheckI18n;
+const t = (key, vars) => I18N.t(key, vars);
+const levelShort = (level) => t('levelShort.' + level);
+const levelLabel = (level) => t('level.' + level + '.label');
+const signalTitle = (id) => t('signal.' + id + '.title');
+const categoryLabel = (c) => t('category.' + c);
+const statusLabel = (st) => t('status.' + st);
+const dateLocale = () => (I18N.lang === 'ta' ? 'ta-IN' : 'en-IN');
+const fmtDateTime = (v) => new Date(v).toLocaleString(dateLocale());
+const fmtDate = (v) => new Date(v).toLocaleDateString(dateLocale());
 
 let lastCheck = null;
 let currentUser = null;
@@ -32,14 +42,18 @@ async function api(url, options = {}) {
     const res = await fetch(url, {
       credentials: 'same-origin',
       ...options,
-      headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) },
+      headers: {
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        'Accept-Language': I18N.lang,
+        ...(options.headers || {}),
+      },
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || 'Edho problem. Thirumba try pannu.');
+    if (!res.ok) throw new Error(data.error || t('common.errorGeneric'));
     return data;
   } catch (err) {
     if (err instanceof TypeError) { // network failure / offline / server sleeping hard
-      throw new Error('Server connect panna mudiyala. Internet check panni, konjam wait panni thirumba try pannu.');
+      throw new Error(t('common.networkError'));
     }
     throw err;
   } finally {
@@ -53,9 +67,9 @@ const postJson = (url, body) => api(url, { method: 'POST', body: JSON.stringify(
 // ---------- auth ----------
 function setAuthMode(mode) {
   authMode = mode;
-  $('authTitle').textContent = mode === 'login' ? 'Login' : 'Register';
-  $('authSubmitBtn').textContent = mode === 'login' ? 'Login' : 'Register pannu';
-  $('authSwitchBtn').textContent = mode === 'login' ? 'Account illa? Register pannu' : 'Already account iruka? Login pannu';
+  $('authTitle').textContent = mode === 'login' ? t('auth.login') : t('auth.register');
+  $('authSubmitBtn').textContent = mode === 'login' ? t('auth.login') : t('auth.register');
+  $('authSwitchBtn').textContent = mode === 'login' ? t('auth.switchToRegister') : t('auth.switchToLogin');
   $('nameRow').classList.toggle('hidden', mode === 'login');
   $('authPassword').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
   $('authError').textContent = '';
@@ -70,8 +84,9 @@ function showAuth(mode) {
 function renderAuthState() {
   const loggedIn = !!currentUser;
   $('authStatus').textContent = loggedIn
-    ? 'Vanakkam, ' + currentUser.name + (currentUser.role === 'admin' ? ' (Admin)' : '')
-    : 'Guest mode — login pannama check panna mudiyum';
+    ? t('auth.welcome', { name: currentUser.name }) +
+      (currentUser.role === 'admin' ? ' ' + t('auth.adminTag') : '')
+    : t('auth.guestStatus');
   $('navLoginBtn').classList.toggle('hidden', loggedIn);
   $('navRegisterBtn').classList.toggle('hidden', loggedIn);
   $('navDashboardBtn').classList.toggle('hidden', !loggedIn);
@@ -99,12 +114,12 @@ async function submitAuth(e) {
   const email = $('authEmail').value.trim();
   const password = $('authPassword').value;
   const name = $('authName').value.trim();
-  if (authMode === 'register' && name.length < 2) { $('authError').textContent = 'Name podu (minimum 2 letters).'; return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('authError').textContent = 'Correct email podu.'; return; }
-  if (password.length < 8) { $('authError').textContent = 'Password minimum 8 characters venum.'; return; }
+  if (authMode === 'register' && name.length < 2) { $('authError').textContent = t('auth.nameError'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('authError').textContent = t('auth.emailError'); return; }
+  if (password.length < 8) { $('authError').textContent = t('auth.passwordError'); return; }
   const btn = $('authSubmitBtn');
   btn.disabled = true;
-  btn.textContent = 'Wait pannu...';
+  btn.textContent = t('auth.wait');
   try {
     const data = authMode === 'login'
       ? await postJson('/api/auth/login', { email, password })
@@ -133,8 +148,8 @@ async function loadDashboard() {
   if (!currentUser) return;
   $('dashboardCard').classList.remove('hidden');
   $('dashboardHello').textContent = currentUser.name + ' · ' + currentUser.email;
-  $('historyList').replaceChildren(el('li', 'Loading...', 'hint'));
-  $('myReportList').replaceChildren(el('li', 'Loading...', 'hint'));
+  $('historyList').replaceChildren(el('li', t('common.loading'), 'hint'));
+  $('myReportList').replaceChildren(el('li', t('common.loading'), 'hint'));
   try {
     const [hist, mine] = await Promise.all([api('/api/me/history'), api('/api/me/reports')]);
     renderHistory(hist.history);
@@ -147,16 +162,16 @@ async function loadDashboard() {
 function renderHistory(history) {
   const list = $('historyList');
   list.replaceChildren();
-  $('historyEmpty').textContent = history.length ? '' : 'Innum check history illa. Login panni check panna inga save aagum.';
+  $('historyEmpty').textContent = history.length ? '' : t('history.empty');
   for (const h of history) {
     const li = el('li');
     li.append(
-      el('span', LEVEL_SHORT[h.level] + ' · ' + h.score + '/100', 'badge ' + h.level),
-      el('strong', ' ' + h.levelLabel),
-      el('p', new Date(h.createdAt).toLocaleString('en-IN') + ' · Signals: ' +
-        (h.signals.map((s) => s.title).join(', ') || 'none'), 'hint')
+      el('span', levelShort(h.level) + ' · ' + h.score + '/100', 'badge ' + h.level),
+      el('strong', ' ' + levelLabel(h.level)),
+      el('p', fmtDateTime(h.createdAt) + ' · ' + t('common.signals') + ': ' +
+        (h.signals.map((s) => signalTitle(s.id)).join(', ') || t('common.none')), 'hint')
     );
-    const del = el('button', 'Delete', 'btn ghost small');
+    const del = el('button', t('common.delete'), 'btn ghost small');
     del.type = 'button';
     del.addEventListener('click', async () => {
       del.disabled = true;
@@ -171,16 +186,16 @@ function renderHistory(history) {
 function renderMyReports(reports) {
   const list = $('myReportList');
   list.replaceChildren();
-  $('myReportEmpty').textContent = reports.length ? '' : 'Innum reports save pannala.';
+  $('myReportEmpty').textContent = reports.length ? '' : t('myReports.empty');
   for (const r of reports) {
     const li = el('li');
     li.append(
-      el('span', LEVEL_SHORT[r.level] + ' · ' + r.score + '/100', 'badge ' + r.level),
-      el('strong', ' ' + (r.companyLabel || '(company name sollala)') + ' · ' + r.category + ' · ' + r.status),
-      el('p', new Date(r.createdAt).toLocaleString('en-IN'), 'hint')
+      el('span', levelShort(r.level) + ' · ' + r.score + '/100', 'badge ' + r.level),
+      el('strong', ' ' + (r.companyLabel || t('reports.noCompany')) + ' · ' + categoryLabel(r.category) + ' · ' + statusLabel(r.status)),
+      el('p', fmtDateTime(r.createdAt), 'hint')
     );
     if (r.summary) li.appendChild(el('p', r.summary));
-    const edit = el('button', 'Edit', 'btn ghost small');
+    const edit = el('button', t('common.edit'), 'btn ghost small');
     edit.type = 'button';
     edit.addEventListener('click', () => {
       editingReportId = r.id;
@@ -191,7 +206,7 @@ function renderMyReports(reports) {
       $('editReportBox').classList.remove('hidden');
       $('editReportBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
-    const del = el('button', 'Delete', 'btn ghost small');
+    const del = el('button', t('common.delete'), 'btn ghost small');
     del.type = 'button';
     del.addEventListener('click', async () => {
       del.disabled = true;
@@ -231,7 +246,7 @@ async function saveEditReport() {
 async function loadAdmin() {
   if (!currentUser || currentUser.role !== 'admin') return;
   $('adminCard').classList.remove('hidden');
-  $('adminReportList').replaceChildren(el('li', 'Loading...', 'hint'));
+  $('adminReportList').replaceChildren(el('li', t('common.loading'), 'hint'));
   const q = encodeURIComponent($('adminQ').value.trim());
   const status = encodeURIComponent($('adminStatus').value);
   try {
@@ -243,16 +258,16 @@ async function loadAdmin() {
     ]);
     const flist = $('adminFeedbackList');
     flist.replaceChildren();
-    $('adminFeedbackEmpty').textContent = fb.feedback.length ? '' : 'Innum feedback illa.';
+    $('adminFeedbackEmpty').textContent = fb.feedback.length ? '' : t('admin.noFeedback');
     for (const f of fb.feedback) {
       const li = el('li');
       li.append(
-        el('span', f.kind, 'badge'),
+        el('span', t('feedbackKind.' + f.kind), 'badge'),
         el('p', f.message),
-        el('p', new Date(f.createdAt).toLocaleString('en-IN') +
-          (f.score != null ? ' · score ' + f.score + '/100 (' + (LEVEL_SHORT[f.level] || f.level) + ')' : ''), 'hint')
+        el('p', fmtDateTime(f.createdAt) +
+          (f.score != null ? ' · ' + f.score + '/100 (' + levelShort(f.level) + ')' : ''), 'hint')
       );
-      const del = el('button', 'Delete', 'btn ghost small');
+      const del = el('button', t('common.delete'), 'btn ghost small');
       del.type = 'button';
       del.addEventListener('click', async () => {
         del.disabled = true;
@@ -265,10 +280,10 @@ async function loadAdmin() {
     const box = $('adminStats');
     box.replaceChildren();
     for (const [num, label] of [
-      [stats.byStatus.pending || 0, 'pending reports'],
-      [stats.byStatus.approved || 0, 'approved reports'],
-      [stats.byStatus.rejected || 0, 'rejected reports'],
-      [stats.users, 'registered users'],
+      [stats.byStatus.pending || 0, t('admin.pendingReports')],
+      [stats.byStatus.approved || 0, t('admin.approvedReports')],
+      [stats.byStatus.rejected || 0, t('admin.rejectedReports')],
+      [stats.users, t('admin.registeredUsers')],
     ]) {
       const div = el('div', null, 'stat');
       div.append(el('strong', String(num)), el('span', label));
@@ -276,16 +291,16 @@ async function loadAdmin() {
     }
     const list = $('adminReportList');
     list.replaceChildren();
-    $('adminEmpty').textContent = data.total === 0 ? 'Indha filter-la reports illa.' : data.total + ' report(s).';
+    $('adminEmpty').textContent = data.total === 0 ? t('admin.noReportsFilter') : t('admin.reportsCount', { count: data.total });
     for (const r of data.reports) {
       const li = el('li');
       li.append(
-        el('span', LEVEL_SHORT[r.level] + ' · ' + r.score + '/100', 'badge ' + r.level),
-        el('strong', ' ' + (r.companyLabel || '(company name sollala)') + ' · ' + r.category + ' · ' + r.status),
-        el('p', new Date(r.createdAt).toLocaleString('en-IN') + ' · Signals: ' + r.signals.join(', '), 'hint')
+        el('span', levelShort(r.level) + ' · ' + r.score + '/100', 'badge ' + r.level),
+        el('strong', ' ' + (r.companyLabel || t('reports.noCompany')) + ' · ' + categoryLabel(r.category) + ' · ' + statusLabel(r.status)),
+        el('p', fmtDateTime(r.createdAt) + ' · ' + t('common.signals') + ': ' + r.signals.map(signalTitle).join(', '), 'hint')
       );
       if (r.summary) li.appendChild(el('p', r.summary));
-      for (const [label, statusValue] of [['Approve', 'approved'], ['Reject', 'rejected'], ['Pending', 'pending']]) {
+      for (const [label, statusValue] of [[t('admin.approve'), 'approved'], [t('admin.reject'), 'rejected'], [t('admin.pendingBtn'), 'pending']]) {
         if (r.status === statusValue) continue;
         const btn = el('button', label, 'btn ghost small');
         btn.type = 'button';
@@ -298,7 +313,7 @@ async function loadAdmin() {
         });
         li.appendChild(btn);
       }
-      const del = el('button', 'Delete', 'btn ghost small');
+      const del = el('button', t('common.delete'), 'btn ghost small');
       del.type = 'button';
       del.addEventListener('click', async () => {
         del.disabled = true;
@@ -313,7 +328,7 @@ async function loadAdmin() {
     const ulist = $('adminUserList');
     ulist.replaceChildren();
     for (const u of users.users) {
-      ulist.appendChild(el('li', u.name + ' · ' + u.email + ' · ' + u.role + ' · ' + new Date(u.createdAt).toLocaleDateString('en-IN')));
+      ulist.appendChild(el('li', u.name + ' · ' + u.email + ' · ' + t('role.' + u.role) + ' · ' + fmtDate(u.createdAt)));
     }
   } catch (err) {
     $('adminEmpty').textContent = err.message;
@@ -328,11 +343,11 @@ function collectAnswers() {
 }
 const currentInput = () => ({ message: $('message').value, answers: collectAnswers() });
 
-function renderResult(result) {
+function renderResult(result, { scroll = true } = {}) {
   lastCheck = result;
   $('resultCard').classList.remove('hidden');
   $('scoreNum').textContent = String(result.score);
-  $('levelLabel').textContent = result.levelLabel;
+  $('levelLabel').textContent = levelLabel(result.level);
   $('levelLabel').style.color = LEVEL_COLORS[result.level] || '#17203a';
   const fill = $('meterFill');
   fill.style.width = result.score + '%';
@@ -343,37 +358,49 @@ function renderResult(result) {
   const list = $('signalList');
   list.replaceChildren();
   if (!result.signals.length) {
-    list.appendChild(el('li', 'No risk signals found in this message. Still do the normal verification steps below.'));
+    list.appendChild(el('li', t('result.noSignals')));
   }
   for (const s of result.signals) {
     const li = el('li', null, s.critical ? 'critical' : s.positive ? 'positive' : '');
     li.append(
       el('span', (s.points > 0 ? '+' : '') + s.points, 'points'),
-      el('strong', s.title + (s.critical ? ' (critical)' : '')),
-      el('p', s.why)
+      el('strong', signalTitle(s.id) + (s.critical ? ' ' + t('result.criticalTag') : '')),
+      el('p', t('signal.' + s.id + '.why'))
     );
     list.appendChild(li);
   }
   const checklist = $('checklist');
   checklist.replaceChildren();
-  for (const step of result.checklist) checklist.appendChild(el('li', step));
-  $('disclaimer').textContent = result.disclaimer;
+  const steps = [];
+  for (const s of result.signals) {
+    if (!s.positive) {
+      const step = t('signal.' + s.id + '.verify');
+      if (!steps.includes(step)) steps.push(step);
+    }
+  }
+  for (const key of ['checklist.base1', 'checklist.base2', 'checklist.base3', 'checklist.base4', 'checklist.base5']) {
+    if (!steps.includes(t(key))) steps.push(t(key));
+  }
+  for (const step of steps) checklist.appendChild(el('li', step));
+  $('disclaimer').textContent = t('disclaimer');
   $('historyNote').textContent = result.savedToHistory
-    ? 'Indha check un dashboard history-la save aachu.'
-    : 'Guest check — history save aagala. Login panna history save aagum.';
+    ? t('result.historySaved')
+    : t('result.guestNote');
   $('saveMsg').textContent = '';
   $('saveBtn').disabled = false;
   $('shareMsg').textContent = '';
   $('resultFeedbackMsg').textContent = '';
-  $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  $('resultHeading').focus({ preventScroll: true });
+  if (scroll) {
+    $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('resultHeading').focus({ preventScroll: true });
+  }
 }
 
 async function runCheck() {
   $('checkError').textContent = '';
   const btn = $('checkBtn');
   btn.disabled = true;
-  btn.textContent = 'Checking...';
+  btn.textContent = t('checker.checking');
   try {
     renderResult(await postJson('/api/check', currentInput()));
     if (currentUser) loadDashboard();
@@ -381,7 +408,7 @@ async function runCheck() {
     $('checkError').textContent = err.message;
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Check pannu';
+    btn.textContent = t('checker.check');
   }
 }
 
@@ -396,7 +423,7 @@ async function saveReport() {
       category: $('category').value,
       summary: $('summary').value,
     });
-    $('saveMsg').textContent = data.message + ' (score ' + data.score + ', ' + LEVEL_SHORT[data.level] + ')';
+    $('saveMsg').textContent = data.message + ' ' + t('save.scoreNote', { score: data.score, level: levelShort(data.level) });
     if (currentUser) loadDashboard();
     if (currentUser && currentUser.role === 'admin') loadAdmin();
   } catch (err) {
@@ -408,11 +435,10 @@ async function saveReport() {
 // ---------- share + feedback ----------
 function resultSummary() {
   if (!lastCheck) return '';
-  const top = lastCheck.signals.filter((x) => !x.positive).slice(0, 3).map((x) => x.title);
-  return 'OfferCheck result: ' + lastCheck.score + '/100 — ' + lastCheck.levelLabel + '.' +
-    (top.length ? ' Signals: ' + top.join('; ') + '.' : ' Periya risk signals illa.') +
-    ' Idhu company verdict illa, message signals dhaan. Pay panna munnadi verify pannu: ' +
-    location.origin + '/';
+  const top = lastCheck.signals.filter((x) => !x.positive).slice(0, 3).map((x) => signalTitle(x.id));
+  return t('share.summary', { score: lastCheck.score, level: levelLabel(lastCheck.level) }) + ' ' +
+    (top.length ? t('share.signals', { signals: top.join('; ') }) : t('share.noSignals')) + ' ' +
+    t('share.footer', { url: location.origin + '/' });
 }
 
 async function sendFeedback(kind, message, msgEl, btn) {
@@ -440,17 +466,17 @@ async function loadStats() {
     const box = $('stats');
     box.replaceChildren();
     for (const [num, label] of [
-      [s.total, 'approved reports'],
-      [s.last7Days, 'last 7 days'],
-      [(s.byLevel.high || 0) + (s.byLevel.very_high || 0), 'high caution reports'],
-      [s.topSignals.length ? s.topSignals[0].count : 0, 'top signal count'],
+      [s.total, t('stats.approved')],
+      [s.last7Days, t('stats.last7')],
+      [(s.byLevel.high || 0) + (s.byLevel.very_high || 0), t('stats.high')],
+      [s.topSignals.length ? s.topSignals[0].count : 0, t('stats.topSignal')],
     ]) {
       const div = el('div', null, 'stat');
       div.append(el('strong', String(num)), el('span', label));
       box.appendChild(div);
     }
   } catch {
-    $('stats').replaceChildren(el('p', 'Stats load panna mudiyala. Konjam wait panni page refresh pannu.', 'hint'));
+    $('stats').replaceChildren(el('p', t('stats.loadError'), 'hint'));
   }
 }
 
@@ -459,29 +485,29 @@ async function loadReports(reset = false) {
   const q = encodeURIComponent($('searchQ').value.trim());
   const risk = encodeURIComponent($('searchRisk').value);
   const list = $('reportList');
-  if (reset) list.replaceChildren(el('li', 'Loading...', 'hint'));
+  if (reset) list.replaceChildren(el('li', t('common.loading'), 'hint'));
   try {
     const data = await api('/api/reports?q=' + q + '&risk=' + risk + '&limit=' + REPORT_PAGE + '&offset=' + reportOffset);
     if (reset) list.replaceChildren();
     $('reportEmpty').textContent = data.total === 0
-      ? 'Innum approved reports illa. First check panni, venum-na report save pannu.'
-      : data.total + ' approved report(s). Ellame user-reported, unverified.';
+      ? t('reports.empty')
+      : t('reports.countNote', { count: data.total });
     for (const r of data.reports) {
       const li = el('li');
       li.append(
-        el('span', LEVEL_SHORT[r.level] + ' · ' + r.score + '/100', 'badge ' + r.level),
-        el('strong', ' ' + (r.companyLabel || '(company name sollala)') + ' · ' + r.category),
-        el('p', new Date(r.createdAt).toLocaleString('en-IN') + ' · ' + r.note, 'hint')
+        el('span', levelShort(r.level) + ' · ' + r.score + '/100', 'badge ' + r.level),
+        el('strong', ' ' + (r.companyLabel || t('reports.noCompany')) + ' · ' + categoryLabel(r.category)),
+        el('p', fmtDateTime(r.createdAt) + ' · ' + t('reports.note'), 'hint')
       );
       if (r.summary) li.appendChild(el('p', r.summary));
-      if (r.signals.length) li.appendChild(el('p', 'Signals: ' + r.signals.join(', '), 'hint'));
+      if (r.signals.length) li.appendChild(el('p', t('common.signals') + ': ' + r.signals.map(signalTitle).join(', '), 'hint'));
       list.appendChild(li);
     }
     $('retryReportsBtn').classList.add('hidden');
     reportOffset += data.reports.length;
     $('loadMoreBtn').classList.toggle('hidden', reportOffset >= data.total);
   } catch {
-    $('reportEmpty').textContent = 'Reports load panna mudiyala. Konjam wait panni retry pannu.';
+    $('reportEmpty').textContent = t('reports.loadError');
     $('retryReportsBtn').classList.remove('hidden');
   }
 }
@@ -502,22 +528,33 @@ function setSample(text) {
 }
 function updateCount() { $('charCount').textContent = String($('message').value.length); }
 
+// ---------- language switch: re-render dynamic text in the new language ----------
+let appReady = false;
+document.addEventListener('offercheck:lang', () => {
+  renderAuthState();
+  setAuthMode(authMode);
+  for (const id of ['authError', 'checkError', 'shareMsg', 'resultFeedbackMsg',
+    'generalFeedbackMsg', 'copyMsg', 'saveMsg', 'editMsg', 'accountMsg']) {
+    const node = $(id);
+    if (node) node.textContent = '';
+  }
+  if (lastCheck) renderResult(lastCheck, { scroll: false });
+  if (!appReady) return;
+  loadStats();
+  loadReports(true);
+  if (currentUser) loadDashboard();
+  if (currentUser && currentUser.role === 'admin') loadAdmin();
+  appReady = true;
+});
+
 // ---------- wiring ----------
 document.addEventListener('DOMContentLoaded', async () => {
   $('message').addEventListener('input', updateCount);
   $('checkBtn').addEventListener('click', runCheck);
   $('saveBtn').addEventListener('click', saveReport);
-  $('sampleRisky').addEventListener('click', () => setSample(
-    'Congratulations! You are selected for our internship through your college. This is mandatory. ' +
-    'Registration fee Rs 1594 only. Final day to register, pay now via UPI QR code. ' +
-    'Stipend guaranteed job. Contact on WhatsApp only.'));
-  $('sampleSafe').addEventListener('click', () => setSample(
-    'Hello, thank you for applying for the Web Development Intern role on our careers page. ' +
-    'Your interview is scheduled next week. There is no fee for this internship. ' +
-    'Details are on our official website. Duration: 3 months, mentor assigned.'));
-  $('sampleCritical').addEventListener('click', () => setSample(
-    'Download the APK from this link and install the app to start. ' +
-    'Share your OTP and Aadhaar card details for verification. AnyDesk install pannunga.'));
+  $('sampleRisky').addEventListener('click', () => setSample(t('sample.riskyText')));
+  $('sampleSafe').addEventListener('click', () => setSample(t('sample.safeText')));
+  $('sampleCritical').addEventListener('click', () => setSample(t('sample.criticalText')));
   $('shareWhatsAppBtn').addEventListener('click', () => {
     if (!lastCheck) return;
     window.open('https://wa.me/?text=' + encodeURIComponent(resultSummary()), '_blank', 'noopener');
@@ -526,7 +563,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!lastCheck) return;
     try {
       await navigator.clipboard.writeText(resultSummary());
-      $('shareMsg').textContent = 'Summary copy aachu. Paste panni share pannu.';
+      $('shareMsg').textContent = t('share.copied');
     } catch {
       $('shareMsg').textContent = resultSummary();
     }
@@ -534,24 +571,24 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('shareResultBtn').addEventListener('click', async () => {
     if (!lastCheck) return;
     if (navigator.share) {
-      try { await navigator.share({ title: 'OfferCheck result', text: resultSummary(), url: location.origin + '/' }); }
+      try { await navigator.share({ title: t('share.titleText'), text: resultSummary(), url: location.origin + '/' }); }
       catch { /* user cancelled share */ }
     } else {
-      $('shareMsg').textContent = 'Indha browser-la direct share illa. WhatsApp / copy use pannu.';
+      $('shareMsg').textContent = t('share.noNative');
     }
   });
   $('sendResultFeedbackBtn').addEventListener('click', async () => {
     const text = $('resultFeedbackText').value.trim();
-    if (!text) { $('resultFeedbackMsg').textContent = 'Enna wrong nu ezhudhu.'; return; }
+    if (!text) { $('resultFeedbackMsg').textContent = t('resultFeedback.emptyError'); return; }
     if (await sendFeedback('result_wrong', text, $('resultFeedbackMsg'), $('sendResultFeedbackBtn'))) {
       $('resultFeedbackText').value = '';
     }
   });
   $('helpfulBtn').addEventListener('click', () =>
-    sendFeedback('helpful', 'Result helpful-a irundhuchu.', $('resultFeedbackMsg'), $('helpfulBtn')));
+    sendFeedback('helpful', t('resultFeedback.helpfulPreset'), $('resultFeedbackMsg'), $('helpfulBtn')));
   $('sendGeneralFeedbackBtn').addEventListener('click', async () => {
     const text = $('generalFeedbackText').value.trim();
-    if (!text) { $('generalFeedbackMsg').textContent = 'Feedback ezhudhu.'; return; }
+    if (!text) { $('generalFeedbackMsg').textContent = t('feedback.emptyError'); return; }
     if (await sendFeedback($('feedbackKind').value, text, $('generalFeedbackMsg'), $('sendGeneralFeedbackBtn'))) {
       $('generalFeedbackText').value = '';
     }
@@ -566,10 +603,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     btn.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText($(btn.dataset.copy).value);
-        $('copyMsg').textContent = 'Copied. Paste panni anupu.';
+        $('copyMsg').textContent = t('templates.copied');
       } catch {
         $(btn.dataset.copy).select();
-        $('copyMsg').textContent = 'Text select panniten — Ctrl+C / long-press copy pannu.';
+        $('copyMsg').textContent = t('templates.selectCopy');
       }
     });
   });
@@ -618,7 +655,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       await api('/api/auth/me', { method: 'DELETE', body: JSON.stringify({ password: $('deletePassword').value }) });
       currentUser = null;
       renderAuthState();
-      $('accountMsg').textContent = 'Account delete aachu.';
+      $('accountMsg').textContent = t('account.deleted');
     } catch (err) { $('accountMsg').textContent = err.message; }
   });
 
@@ -650,4 +687,5 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadReports(true);
   if (currentUser) loadDashboard();
   if (currentUser && currentUser.role === 'admin') loadAdmin();
+  appReady = true;
 });

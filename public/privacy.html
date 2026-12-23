@@ -4,69 +4,62 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy — OfferCheck by CodeQor</title>
-  <meta name="description" content="OfferCheck enna data save pannum, enna save pannadhu — simple-a.">
+  <meta name="description" content="What OfferCheck stores and what it never stores, in simple words.">
   <meta name="theme-color" content="#2456d6">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/styles.css">
 </head>
-<body>
-  <a class="skipLink" href="#main">Content-ku po</a>
+<body data-title-key="title.privacy" data-meta-key="meta.privacy">
+  <a class="skipLink" href="#main" data-i18n="skip.content">Skip to content</a>
   <header class="hero">
-    <p class="brand"><a class="brandLink" href="/">OfferCheck <span>by CodeQor</span></a></p>
-    <h1>Privacy</h1>
+    <div class="heroTop">
+      <p class="brand"><a class="brandLink" href="/">OfferCheck <span data-i18n="brand.by">by CodeQor</span></a></p>
+      <div class="langSwitch" role="group" data-i18n-aria="lang.label" aria-label="Language">
+        <button type="button" class="btn small light" data-lang-btn="en" aria-pressed="true">English</button>
+        <button type="button" class="btn small light" data-lang-btn="ta" aria-pressed="false" lang="ta">தமிழ்</button>
+      </div>
+    </div>
+    <h1 data-i18n="privacy.h1">Privacy</h1>
   </header>
   <main id="main">
-
     <section class="card">
-      <h2>Simple-a sollanum-na</h2>
-      <p>Guest-a check panna <strong>endha account-um theva illa</strong>, andha check
-        save aagadhu. Nee save panna choose panna mattum dhaan data save aagum.</p>
-      <h3>Enna save aagum</h3>
+      <h2 data-i18n="privacy.simpleTitle">In simple words</h2>
+      <p data-i18n="privacy.simpleBody">Guest checking needs no account, and that check is not saved. Data is saved only when you choose to save it.</p>
+      <h3 data-i18n="privacy.storedTitle">What is saved</h3>
       <ul>
-        <li><strong>Account (register panna mattum):</strong> name, email, password-oda
-          secure hash (original password save aagadhu).</li>
-        <li><strong>Check history (login panni check panna mattum):</strong> score, level,
-          signals, checklist, date. Paste panna message save aagadhu.</li>
-        <li><strong>Report (nee save panna mattum):</strong> score, level, signals,
-          optional company name + short summary. Summary-la email/phone irundha
-          server automatic-a remove pannidum. Report admin review apram dhaan
-          public list-la varum.</li>
-        <li><strong>Feedback (nee anupa mattum):</strong> type, message (email/phone
-          automatic-a remove aagidum), result score/level irundha adhu.</li>
+        <li data-i18n="privacy.storedAccount">Account (only if you register): name, email, and a secure hash of your password (the original password is never saved).</li>
+        <li data-i18n="privacy.storedHistory">Check history (only for checks while logged in): score, level, signals, checklist and date. The pasted message is not saved.</li>
+        <li data-i18n="privacy.storedReport">Report (only if you save one): score, level, signals, optional company name and short summary. Any email or phone number in the summary is removed automatically by the server. The report appears in the public list only after admin review.</li>
+        <li data-i18n="privacy.storedFeedback">Feedback (only if you send it): type, message (email/phone removed automatically), and the result score/level if present.</li>
       </ul>
-      <h3>Enna save aagadhu</h3>
+      <h3 data-i18n="privacy.notStoredTitle">What is never saved</h3>
       <ul>
-        <li>Paste panna raw offer message report-la save aagadhu.</li>
-        <li>OTP, password (hash mattum), bank details, Aadhaar, PAN — kekavum maatom,
-          save-um pannamattom. Yaarum ketta kudukaadha.</li>
-        <li>Ads / tracking cookies illa. Login session cookie mattum dhaan
-          (HttpOnly, 7 days).</li>
-        <li>Un data sell pannamattom, vera company-ku kuduka mattom.</li>
+        <li data-i18n="privacy.notRaw">The pasted raw offer message is not saved in reports.</li>
+        <li data-i18n="privacy.notSensitive">OTP, password (hash only), bank details, Aadhaar, PAN — we never ask for them and never save them. Do not give them to anyone who asks.</li>
+        <li data-i18n="privacy.notCookies">No advertising or tracking cookies. Only a login session cookie (HttpOnly, 7 days).</li>
+        <li data-i18n="privacy.notSell">We do not sell your data or give it to any other company.</li>
       </ul>
-      <h3>Un control</h3>
+      <h3 data-i18n="privacy.controlTitle">Your control</h3>
       <ul>
-        <li>Dashboard-la <strong>"En data export (JSON)"</strong> — un history, reports,
-          feedback ellame download panna mudiyum.</li>
-        <li>Dashboard-la history item / report delete panna mudiyum.</li>
-        <li><strong>Account delete</strong> panna history delete aagidum, reports
-          anonymous aagidum (un name/email link remove aagidum).</li>
-        <li>Guest report delete panna venum-na <a href="/#feedback">feedback</a> vazhiya sollu.</li>
+        <li data-i18n="privacy.controlExport">In your dashboard, &quot;Export my data (JSON)&quot; downloads your history, reports and feedback.</li>
+        <li data-i18n="privacy.controlDeleteItem">You can delete history items and reports in your dashboard.</li>
+        <li data-i18n="privacy.controlDeleteAccount">Deleting your account deletes your history and makes your reports anonymous (your name/email link is removed).</li>
+        <li><span data-i18n="privacy.controlGuestBefore">To delete a guest report, tell us through</span> <a href="/#feedback" data-i18n="privacy.controlGuestLink">feedback</a><span data-i18n="privacy.controlGuestAfter">.</span></li>
       </ul>
-      <p class="hint">Hosting: app free cloud hosting-la run aagum, database cloud
-        Postgres-la irukum. First open konjam time aagalam (server sleep-la irundhu
-        ezhundhukum). Kelvi irundha <a href="/#feedback">feedback form</a> use pannu —
-        personal details poda dha.</p>
+      <p class="hint"><span data-i18n="privacy.hostingBefore">Hosting: the app runs on free cloud hosting and the database is cloud Postgres. The first open can take a little time while the server wakes up. For questions, use the</span> <a href="/#feedback" data-i18n="privacy.hostingLink">feedback form</a> <span data-i18n="privacy.hostingAfter">— do not enter personal details.</span></p>
     </section>
   </main>
   <footer>
-    <nav class="footerNav" aria-label="Trust pages">
-      <a href="/">Checker</a> · <a href="/privacy">Privacy</a> ·
-      <a href="/terms">Terms / Disclaimer</a> · <a href="/about">About CodeQor</a> ·
-      <a href="/#feedback">Feedback</a>
+    <nav class="footerNav" data-i18n-aria="footer.trustAria" aria-label="Trust pages">
+      <a href="/" data-i18n="footer.checker">Checker</a> ·
+      <a href="/privacy" data-i18n="footer.privacy">Privacy</a> ·
+      <a href="/terms" data-i18n="footer.terms">Terms / Disclaimer</a> ·
+      <a href="/about" data-i18n="footer.about">About CodeQor</a> ·
+      <a href="/#feedback" data-i18n="footer.feedback">Feedback</a>
     </nav>
-    <p>OfferCheck by CodeQor — risk signals checker dhaan. Idhu legal advice illa,
-      company verdict illa. Endha company-yum "scam" nu solladhu.</p>
+    <p data-i18n="footer.text">OfferCheck by CodeQor — a risk-signal checker only. It is not legal advice and not a verdict on any company. It never labels any company a &quot;scam&quot;. Checking needs the server; the first open can take a little time.</p>
   </footer>
+  <script src="/i18n.js"></script>
 </body>
 </html>

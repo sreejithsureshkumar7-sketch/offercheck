@@ -10,6 +10,7 @@ const path = require('node:path');
 const { scoreOffer } = require('./lib/scoring');
 const { createDb } = require('./lib/db');
 const auth = require('./lib/auth');
+const { translate, normalizeLang } = require('./public/i18n');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const STATIC_FILES = {
@@ -19,6 +20,7 @@ const STATIC_FILES = {
   '/terms': { file: 'terms.html', type: 'text/html; charset=utf-8', cache: 'no-cache' },
   '/about': { file: 'about.html', type: 'text/html; charset=utf-8', cache: 'no-cache' },
   '/app.js': { file: 'app.js', type: 'text/javascript; charset=utf-8', cache: 'no-cache' },
+  '/i18n.js': { file: 'i18n.js', type: 'text/javascript; charset=utf-8', cache: 'no-cache' },
   '/styles.css': { file: 'styles.css', type: 'text/css; charset=utf-8', cache: 'no-cache' },
   '/sw.js': { file: 'sw.js', type: 'text/javascript; charset=utf-8', cache: 'no-cache' },
   '/manifest.webmanifest': { file: 'manifest.webmanifest', type: 'application/manifest+json; charset=utf-8', cache: 'public, max-age=3600' },
@@ -34,6 +36,15 @@ const CATEGORIES = new Set(['internship', 'training', 'job', 'course', 'other'])
 const LEVELS = new Set(['fewer', 'verify', 'high', 'very_high']);
 const STATUSES = new Set(['pending', 'approved', 'rejected']);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// Language: English or Tamil only. Client sends Accept-Language; API callers
+// may also pass lang in the JSON body or ?lang= query. Default English.
+function resolveLang(req, url, body) {
+  return normalizeLang(body && body.lang) ||
+    normalizeLang(url && url.searchParams.get('lang')) ||
+    normalizeLang(req && req.headers['accept-language']) || 'en';
+}
+const tr = (lang, key) => translate(lang, key);
 
 function sendJson(res, status, obj, extraHeaders = {}) {
   const body = JSON.stringify(obj);
@@ -70,11 +81,11 @@ function readJsonBody(req) {
       chunks.push(chunk);
     });
     req.on('end', () => {
-      if (tooLarge) return reject(Object.assign(new Error('Body too large'), { status: 413 }));
+      if (tooLarge) return reject(Object.assign(new Error('server.bodyTooLarge'), { status: 413, i18nKey: 'server.bodyTooLarge' }));
       try {
         resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'));
       } catch {
-        reject(Object.assign(new Error('Invalid JSON'), { status: 400 }));
+        reject(Object.assign(new Error('server.invalidJson'), { status: 400, i18nKey: 'server.invalidJson' }));
       }
     });
     req.on('error', reject);
@@ -82,29 +93,29 @@ function readJsonBody(req) {
 }
 
 function validateCheckInput(body) {
-  if (!body || typeof body !== 'object') return 'Request body must be a JSON object.';
+  if (!body || typeof body !== 'object') return 'server.bodyObject';
   const message = body.message == null ? '' : body.message;
-  if (typeof message !== 'string') return 'message must be text.';
-  if (message.length > 5000) return 'message is too long (max 5000 characters).';
+  if (typeof message !== 'string') return 'server.messageText';
+  if (message.length > 5000) return 'server.messageTooLong';
   const answers = body.answers == null ? {} : body.answers;
-  if (typeof answers !== 'object' || Array.isArray(answers)) return 'answers must be an object.';
+  if (typeof answers !== 'object' || Array.isArray(answers)) return 'server.answersObject';
   for (const v of Object.values(answers)) {
-    if (typeof v !== 'boolean') return 'answers values must be true/false.';
+    if (typeof v !== 'boolean') return 'server.answersBoolean';
   }
   if (!message.trim() && !Object.values(answers).some(Boolean)) {
-    return 'Paste the offer message or tick at least one answer.';
+    return 'server.pasteOrTick';
   }
   return null;
 }
 
 function validateCredentials(body, { requireName = false } = {}) {
-  if (!body || typeof body !== 'object') return 'Request body must be a JSON object.';
+  if (!body || typeof body !== 'object') return 'server.bodyObject';
   if (requireName && (typeof body.name !== 'string' || body.name.trim().length < 2 || body.name.trim().length > 60)) {
-    return 'Name must be 2–60 characters.';
+    return 'server.nameLength';
   }
-  if (typeof body.email !== 'string' || !EMAIL_RE.test(body.email.trim())) return 'Enter a valid email address.';
+  if (typeof body.email !== 'string' || !EMAIL_RE.test(body.email.trim())) return 'server.validEmail';
   if (typeof body.password !== 'string' || body.password.length < 8 || body.password.length > 128) {
-    return 'Password must be at least 8 characters.';
+    return 'server.passwordLength';
   }
   return null;
 }
@@ -178,6 +189,7 @@ async function createServer(options = {}) {
     const url = new URL(req.url, 'http://127.0.0.1');
     const pathname = url.pathname;
     const method = req.method;
+    let lang = resolveLang(req, url);
 
     try {
       if (method === 'GET' && STATIC_FILES[pathname]) {
@@ -188,30 +200,32 @@ async function createServer(options = {}) {
         return;
       }
 
-      if (!pathname.startsWith('/api/')) return sendJson(res, 404, { error: 'Not found.' });
+      if (!pathname.startsWith('/api/')) return sendJson(res, 404, { error: tr(lang, 'server.notFound') });
 
       // CSRF guard: mutating requests with an Origin must come from this host.
       if (method !== 'GET' && req.headers.origin) {
         const originHost = new URL(req.headers.origin).host;
-        if (originHost !== req.headers.host) return sendJson(res, 403, { error: 'Cross-site request blocked.' });
+        if (originHost !== req.headers.host) return sendJson(res, 403, { error: tr(lang, 'server.crossSite') });
       }
 
       const user = await currentUser(req);
       const requireUser = () => {
-        if (!user) { sendJson(res, 401, { error: 'Login panna apram dhaan idhu work aagum.' }); return false; }
+        if (!user) { sendJson(res, 401, { error: tr(lang, 'server.loginRequired') }); return false; }
         return true;
       };
       const requireAdmin = () => {
-        if (!user) { sendJson(res, 401, { error: 'Login panna apram dhaan idhu work aagum.' }); return false; }
-        if (user.role !== 'admin') { sendJson(res, 403, { error: 'Admin mattum dhaan idhu panna mudiyum.' }); return false; }
+        if (!user) { sendJson(res, 401, { error: tr(lang, 'server.loginRequired') }); return false; }
+        if (user.role !== 'admin') { sendJson(res, 403, { error: tr(lang, 'server.adminOnly') }); return false; }
         return true;
       };
 
       async function jsonBody() {
         if (!String(req.headers['content-type'] || '').includes('application/json')) {
-          throw Object.assign(new Error('Content-Type must be application/json.'), { status: 415 });
+          throw Object.assign(new Error('server.contentType'), { status: 415, i18nKey: 'server.contentType' });
         }
-        return readJsonBody(req);
+        const body = await readJsonBody(req);
+        lang = resolveLang(req, url, body);
+        return body;
       }
 
       // ---- health ----
@@ -221,12 +235,12 @@ async function createServer(options = {}) {
 
       // ---- auth ----
       if (method === 'POST' && pathname === '/api/auth/register') {
-        if (rateLimited('auth', 30, req)) return sendJson(res, 429, { error: 'Too many attempts. Wait a minute.' });
+        if (rateLimited('auth', 30, req)) return sendJson(res, 429, { error: tr(lang, 'server.rateLimit') });
         const body = await jsonBody();
         const invalid = validateCredentials(body, { requireName: true });
-        if (invalid) return sendJson(res, 400, { error: invalid });
+        if (invalid) return sendJson(res, 400, { error: tr(lang, invalid) });
         if (await db.getUserByEmail(body.email.trim())) {
-          return sendJson(res, 409, { error: 'Indha email already register aagiruku. Login pannu.' });
+          return sendJson(res, 409, { error: tr(lang, 'server.emailExists') });
         }
         const created = await db.createUser({
           name: body.name.trim(),
@@ -237,13 +251,13 @@ async function createServer(options = {}) {
       }
 
       if (method === 'POST' && pathname === '/api/auth/login') {
-        if (rateLimited('auth', 30, req)) return sendJson(res, 429, { error: 'Too many attempts. Wait a minute.' });
+        if (rateLimited('auth', 30, req)) return sendJson(res, 429, { error: tr(lang, 'server.rateLimit') });
         const body = await jsonBody();
         const invalid = validateCredentials(body);
-        if (invalid) return sendJson(res, 400, { error: invalid });
+        if (invalid) return sendJson(res, 400, { error: tr(lang, invalid) });
         const row = await db.getUserByEmail(body.email.trim());
         if (!row || !auth.verifyPassword(body.password, row.password_hash)) {
-          return sendJson(res, 401, { error: 'Email or password wrong. Check panni try pannu.' });
+          return sendJson(res, 401, { error: tr(lang, 'server.wrongCredentials') });
         }
         return sendJson(res, 200, { user: await db.getUserById(row.id) }, await startSession(res, row.id));
       }
@@ -255,7 +269,7 @@ async function createServer(options = {}) {
       }
 
       if (method === 'GET' && pathname === '/api/auth/me') {
-        if (!user) return sendJson(res, 401, { error: 'Not logged in.' });
+        if (!user) return sendJson(res, 401, { error: tr(lang, 'server.notLoggedIn') });
         const { sessionId, ...publicUser } = user;
         return sendJson(res, 200, { user: publicUser });
       }
@@ -265,16 +279,16 @@ async function createServer(options = {}) {
         const body = await jsonBody();
         if (typeof body.currentPassword !== 'string' || typeof body.newPassword !== 'string' ||
             body.newPassword.length < 8 || body.newPassword.length > 128) {
-          return sendJson(res, 400, { error: 'New password must be at least 8 characters.' });
+          return sendJson(res, 400, { error: tr(lang, 'server.newPasswordLength') });
         }
         const row = await db.getUserByEmail(user.email);
         if (!auth.verifyPassword(body.currentPassword, row.password_hash)) {
-          return sendJson(res, 401, { error: 'Current password wrong.' });
+          return sendJson(res, 401, { error: tr(lang, 'server.currentPasswordWrong') });
         }
         await db.updatePassword(user.id, auth.hashPassword(body.newPassword));
         const token = auth.parseCookies(req).offercheck_session;
         await db.deleteOtherSessions(user.id, auth.hashToken(token));
-        return sendJson(res, 200, { ok: true, message: 'Password changed. Other devices logged out.' });
+        return sendJson(res, 200, { ok: true, message: tr(lang, 'server.passwordChanged') });
       }
 
       if (method === 'DELETE' && pathname === '/api/auth/me') {
@@ -282,19 +296,19 @@ async function createServer(options = {}) {
         const body = await jsonBody();
         const row = await db.getUserByEmail(user.email);
         if (typeof body.password !== 'string' || !auth.verifyPassword(body.password, row.password_hash)) {
-          return sendJson(res, 401, { error: 'Password wrong. Account delete pannala.' });
+          return sendJson(res, 401, { error: tr(lang, 'server.deletePasswordWrong') });
         }
         await db.deleteUser(user.id);
-        return sendJson(res, 200, { ok: true, message: 'Account deleted.' }, { 'Set-Cookie': auth.clearSessionCookie(cookieSecure) });
+        return sendJson(res, 200, { ok: true, message: tr(lang, 'server.accountDeleted') }, { 'Set-Cookie': auth.clearSessionCookie(cookieSecure) });
       }
 
       // ---- checker ----
       if (method === 'POST' && pathname === '/api/check') {
-        if (rateLimited('check', 120, req)) return sendJson(res, 429, { error: 'Konjam wait pannu — oru nimisham apram try pannu.' });
+        if (rateLimited('check', 120, req)) return sendJson(res, 429, { error: tr(lang, 'server.rateLimit') });
         const body = await jsonBody();
         const invalid = validateCheckInput(body);
-        if (invalid) return sendJson(res, 400, { error: invalid });
-        const result = scoreOffer({ message: body.message || '', answers: body.answers || {} });
+        if (invalid) return sendJson(res, 400, { error: tr(lang, invalid) });
+        const result = scoreOffer({ message: body.message || '', answers: body.answers || {}, lang });
         let historyId = null;
         if (user) historyId = (await db.saveCheck(user.id, result)).id;
         return sendJson(res, 200, { ...result, historyId, savedToHistory: !!user });
@@ -309,36 +323,39 @@ async function createServer(options = {}) {
       if (historyMatch && method === 'GET') {
         if (!requireUser()) return;
         const item = await db.getCheck(user.id, historyMatch[1]);
-        if (!item) return sendJson(res, 404, { error: 'History item not found.' });
+        if (!item) return sendJson(res, 404, { error: tr(lang, 'server.historyNotFound') });
         return sendJson(res, 200, { item });
       }
       if (historyMatch && method === 'DELETE') {
         if (!requireUser()) return;
-        if (!(await db.deleteCheck(user.id, historyMatch[1]))) return sendJson(res, 404, { error: 'History item not found.' });
+        if (!(await db.deleteCheck(user.id, historyMatch[1]))) return sendJson(res, 404, { error: tr(lang, 'server.historyNotFound') });
         return sendJson(res, 200, { ok: true });
       }
 
       if (method === 'GET' && pathname === '/api/me/reports') {
         if (!requireUser()) return;
-        return sendJson(res, 200, { reports: await db.listMyReports(user.id) });
+        const mine = await db.listMyReports(user.id);
+        for (const r of mine) r.note = tr(lang, 'reports.note');
+        return sendJson(res, 200, { reports: mine });
       }
       const myReportMatch = pathname.match(/^\/api\/me\/reports\/([\w-]+)$/);
       if (myReportMatch && method === 'PATCH') {
         if (!requireUser()) return;
         const body = await jsonBody();
         const category = CATEGORIES.has(body.category) ? body.category : null;
-        if (!category) return sendJson(res, 400, { error: 'Invalid category.' });
+        if (!category) return sendJson(res, 400, { error: tr(lang, 'server.invalidCategory') });
         const updated = await db.updateMyReport(user.id, myReportMatch[1], {
           companyLabel: typeof body.companyLabel === 'string' ? body.companyLabel.slice(0, 80) : '',
           category,
           summary: typeof body.summary === 'string' ? body.summary.slice(0, 500) : '',
         });
-        if (!updated) return sendJson(res, 404, { error: 'Report not found.' });
-        return sendJson(res, 200, { report: updated, message: 'Updated. Admin review-ku pending-la iruku.' });
+        if (!updated) return sendJson(res, 404, { error: tr(lang, 'server.reportNotFound') });
+        updated.note = tr(lang, 'reports.note');
+        return sendJson(res, 200, { report: updated, message: tr(lang, 'server.reportUpdated') });
       }
       if (myReportMatch && method === 'DELETE') {
         if (!requireUser()) return;
-        if (!(await db.deleteMyReport(user.id, myReportMatch[1]))) return sendJson(res, 404, { error: 'Report not found.' });
+        if (!(await db.deleteMyReport(user.id, myReportMatch[1]))) return sendJson(res, 404, { error: tr(lang, 'server.reportNotFound') });
         return sendJson(res, 200, { ok: true });
       }
 
@@ -363,11 +380,11 @@ async function createServer(options = {}) {
 
       // ---- reports (public + create) ----
       if (method === 'POST' && pathname === '/api/reports') {
-        if (rateLimited('report', 30, req)) return sendJson(res, 429, { error: 'Konjam wait pannu — oru nimisham apram try pannu.' });
+        if (rateLimited('report', 30, req)) return sendJson(res, 429, { error: tr(lang, 'server.rateLimit') });
         const body = await jsonBody();
         const invalid = validateCheckInput(body);
-        if (invalid) return sendJson(res, 400, { error: invalid });
-        const result = scoreOffer({ message: body.message || '', answers: body.answers || {} });
+        if (invalid) return sendJson(res, 400, { error: tr(lang, invalid) });
+        const result = scoreOffer({ message: body.message || '', answers: body.answers || {}, lang });
         const category = CATEGORIES.has(body.category) ? body.category : 'internship';
         const report = await db.insertReport({
           userId: user ? user.id : null,
@@ -379,22 +396,25 @@ async function createServer(options = {}) {
           summary: typeof body.summary === 'string' ? body.summary.slice(0, 500) : '',
           status: 'pending',
         });
+        report.note = tr(lang, 'reports.note');
         return sendJson(res, 201, {
           saved: true, report, ...result,
-          message: 'Report save aachu. Admin review apram dhaan public list-la varum.',
+          message: tr(lang, 'server.reportSaved'),
         });
       }
 
       if (method === 'GET' && pathname === '/api/reports') {
         const risk = url.searchParams.get('risk') || '';
-        if (risk && !LEVELS.has(risk)) return sendJson(res, 400, { error: 'Invalid risk filter.' });
-        return sendJson(res, 200, await db.listReports({
+        if (risk && !LEVELS.has(risk)) return sendJson(res, 400, { error: tr(lang, 'server.invalidRisk') });
+        const listed = await db.listReports({
           q: (url.searchParams.get('q') || '').slice(0, 100),
           risk,
           status: 'approved',
           limit: url.searchParams.get('limit'),
           offset: url.searchParams.get('offset'),
-        }));
+        });
+        for (const r of listed.reports) r.note = tr(lang, 'reports.note');
+        return sendJson(res, 200, listed);
       }
 
       if (method === 'GET' && pathname === '/api/reports/export.csv') {
@@ -419,53 +439,56 @@ async function createServer(options = {}) {
 
       // ---- feedback ("result wrong-a?" + contact/feedback route) ----
       if (method === 'POST' && pathname === '/api/feedback') {
-        if (rateLimited('feedback', 10, req)) return sendJson(res, 429, { error: 'Konjam wait pannu — oru nimisham apram try pannu.' });
+        if (rateLimited('feedback', 10, req)) return sendJson(res, 429, { error: tr(lang, 'server.rateLimit') });
         const body = await jsonBody();
-        if (!body || typeof body !== 'object') return sendJson(res, 400, { error: 'Request body must be a JSON object.' });
-        if (!FEEDBACK_KINDS.has(body.kind)) return sendJson(res, 400, { error: 'Invalid feedback type.' });
-        if (typeof body.message !== 'string' || !body.message.trim()) return sendJson(res, 400, { error: 'Feedback message podu.' });
-        if (body.message.length > 1000) return sendJson(res, 400, { error: 'Feedback is too long (max 1000 characters).' });
+        if (!body || typeof body !== 'object') return sendJson(res, 400, { error: tr(lang, 'server.bodyObject') });
+        if (!FEEDBACK_KINDS.has(body.kind)) return sendJson(res, 400, { error: tr(lang, 'server.invalidFeedbackKind') });
+        if (typeof body.message !== 'string' || !body.message.trim()) return sendJson(res, 400, { error: tr(lang, 'server.feedbackEmpty') });
+        if (body.message.length > 1000) return sendJson(res, 400, { error: tr(lang, 'server.feedbackTooLong') });
         let score = null;
         if (body.score != null) {
-          if (!Number.isInteger(body.score) || body.score < 0 || body.score > 100) return sendJson(res, 400, { error: 'Invalid score.' });
+          if (!Number.isInteger(body.score) || body.score < 0 || body.score > 100) return sendJson(res, 400, { error: tr(lang, 'server.invalidScore') });
           score = body.score;
         }
         const level = body.level == null ? null : body.level;
-        if (level !== null && !LEVELS.has(level)) return sendJson(res, 400, { error: 'Invalid level.' });
+        if (level !== null && !LEVELS.has(level)) return sendJson(res, 400, { error: tr(lang, 'server.invalidLevel') });
         const saved = await db.insertFeedback({
           userId: user ? user.id : null, kind: body.kind,
           message: body.message.trim(), score, level,
         });
-        return sendJson(res, 201, { saved: true, feedback: saved, message: 'Feedback save aachu. Nandri!' });
+        return sendJson(res, 201, { saved: true, feedback: saved, message: tr(lang, 'server.feedbackSaved') });
       }
 
       // ---- admin / moderation ----
       if (method === 'GET' && pathname === '/api/admin/reports') {
         if (!requireAdmin()) return;
         const status = url.searchParams.get('status') || 'pending';
-        if (!STATUSES.has(status) && status !== 'all') return sendJson(res, 400, { error: 'Invalid status filter.' });
+        if (!STATUSES.has(status) && status !== 'all') return sendJson(res, 400, { error: tr(lang, 'server.invalidStatusFilter') });
         const risk = url.searchParams.get('risk') || '';
-        if (risk && !LEVELS.has(risk)) return sendJson(res, 400, { error: 'Invalid risk filter.' });
-        return sendJson(res, 200, await db.listReports({
+        if (risk && !LEVELS.has(risk)) return sendJson(res, 400, { error: tr(lang, 'server.invalidRisk') });
+        const adminListed = await db.listReports({
           q: (url.searchParams.get('q') || '').slice(0, 100),
           risk,
           status: status === 'all' ? '' : status,
           limit: url.searchParams.get('limit'),
           offset: url.searchParams.get('offset'),
-        }));
+        });
+        for (const r of adminListed.reports) r.note = tr(lang, 'reports.note');
+        return sendJson(res, 200, adminListed);
       }
       const adminReportMatch = pathname.match(/^\/api\/admin\/reports\/([\w-]+)$/);
       if (adminReportMatch && method === 'PATCH') {
         if (!requireAdmin()) return;
         const body = await jsonBody();
-        if (!STATUSES.has(body.status)) return sendJson(res, 400, { error: 'Status must be pending, approved or rejected.' });
+        if (!STATUSES.has(body.status)) return sendJson(res, 400, { error: tr(lang, 'server.statusValues') });
         const updated = await db.setReportStatus(adminReportMatch[1], body.status);
-        if (!updated) return sendJson(res, 404, { error: 'Report not found.' });
+        if (!updated) return sendJson(res, 404, { error: tr(lang, 'server.reportNotFound') });
+        updated.note = tr(lang, 'reports.note');
         return sendJson(res, 200, { report: updated });
       }
       if (adminReportMatch && method === 'DELETE') {
         if (!requireAdmin()) return;
-        if (!(await db.deleteReport(adminReportMatch[1]))) return sendJson(res, 404, { error: 'Report not found.' });
+        if (!(await db.deleteReport(adminReportMatch[1]))) return sendJson(res, 404, { error: tr(lang, 'server.reportNotFound') });
         return sendJson(res, 200, { ok: true });
       }
       if (method === 'GET' && pathname === '/api/admin/users') {
@@ -479,7 +502,7 @@ async function createServer(options = {}) {
       const adminFeedbackMatch = pathname.match(/^\/api\/admin\/feedback\/([\w-]+)$/);
       if (adminFeedbackMatch && method === 'DELETE') {
         if (!requireAdmin()) return;
-        if (!(await db.deleteFeedback(adminFeedbackMatch[1]))) return sendJson(res, 404, { error: 'Feedback not found.' });
+        if (!(await db.deleteFeedback(adminFeedbackMatch[1]))) return sendJson(res, 404, { error: tr(lang, 'server.feedbackNotFound') });
         return sendJson(res, 200, { ok: true });
       }
       if (method === 'GET' && pathname === '/api/admin/stats') {
@@ -487,14 +510,16 @@ async function createServer(options = {}) {
         return sendJson(res, 200, await db.stats({ status: '' }));
       }
 
-      return sendJson(res, 404, { error: 'Not found.' });
+      return sendJson(res, 404, { error: tr(lang, 'server.notFound') });
     } catch (err) {
       if (err.code === '23505' || /UNIQUE constraint/i.test(err.message || '')) {
-        return sendJson(res, 409, { error: 'Indha email already register aagiruku. Login pannu.' });
+        return sendJson(res, 409, { error: tr(lang, 'server.emailExists') });
       }
       const status = err.status || 500;
       if (status === 500) console.error('Server error:', err.message);
-      if (!res.headersSent) sendJson(res, status, { error: status === 500 ? 'Server error.' : err.message });
+      const errorText = status === 500 ? tr(lang, 'server.serverError')
+        : tr(lang, err.i18nKey || 'server.serverError');
+      if (!res.headersSent) sendJson(res, status, { error: errorText });
     }
   });
 
@@ -517,9 +542,9 @@ if (require.main === module) {
     } catch (err) {
       // Never print the connection string or password. Code only.
       const code = /^[A-Za-z0-9_]+$/.test(err.code || '') ? ` (${err.code})` : '';
-      console.error(`OfferCheck start aagala${code}: database connection check pannunga.`);
-      console.error('DATABASE_URL set panni irundha, Neon pooled connection string correct-a,');
-      console.error('Render env-la paste panniyacha nu check pannunga. Local run-na DATABASE_URL remove pannunga.');
+      console.error(`OfferCheck could not start${code}: please check the database connection.`);
+      console.error('If DATABASE_URL is set, check the Neon pooled connection string is correct');
+      console.error('and pasted into the Render environment. For a local run, remove DATABASE_URL.');
       process.exit(1);
     }
     server.on('error', (err) => {

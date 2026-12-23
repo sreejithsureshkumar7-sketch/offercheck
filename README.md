@@ -1,9 +1,33 @@
-# OfferCheck — Pay panna munnadi check pannu (by CodeQor)
+# OfferCheck — Check before you pay (by CodeQor)
 
 **Live: https://offercheck-codeqor.onrender.com** (deployed by Sreejith himself,
-23 Dec 2026, Neon Postgres + Render free). The real-world upgrade below is
-built + tested locally and is **not pushed/deployed yet** — owner approval
-required before it goes live.
+23 Dec 2026, Neon Postgres + Render free). The real-world upgrade and the
+English/Tamil language upgrade below are built + tested locally and are
+**not pushed/deployed yet** — owner approval required before they go live.
+
+## Language — English and Tamil only (23 Dec 2026, night)
+
+Owner instruction: full English and Tamil only, no Tanglish, no other
+language; change only language. Design: DESIGN.md §13.
+
+- Switcher **English | தமிழ்** at the top of every page (home, Privacy,
+  Terms, About). First visit follows the browser language (`ta` → Tamil,
+  otherwise English); the choice is remembered on the device.
+- Every user-visible string is in both languages from one shared dictionary
+  (`public/i18n.js`, 384 keys): screens, buttons, forms, errors,
+  empty/loading/offline/wake-up states, trust pages, feedback, admin
+  labels, share text, verification templates, samples and meta/title.
+- Server-generated check text (signals, checklist, score explanation,
+  level labels, disclaimer) and server messages respect the selected
+  language (`Accept-Language`, or `lang` in body/query; default English).
+  Tamil-script offer messages are detected as well as English ones.
+- No Tanglish option or user-visible Tanglish strings; an automated
+  language audit test (`npm run test:language`) checks EN/TA key
+  completeness, the two-option switcher, and Tanglish markers in
+  `public/` + server messages. User-written content (company name,
+  summary, feedback) is shown as written.
+- No database change: schema stays v3, existing Neon data untouched.
+  Saved history/reports re-render labels in the selected language.
 
 Built 23 December 2026 by Sreejith's Full Stack Developer Company Team
 (Manager: Muse; Project Manager, Research, Audit, Technical, UI/UX Designer,
@@ -116,7 +140,7 @@ Frontend/Backend/Database built to it, Testing verified.
 ## Complete feature list
 
 ### Checker (guest + logged-in)
-- Paste offer message and/or tick Tanglish-friendly questions → 0–100
+- Paste offer message and/or tick simple questions (English/Tamil) → 0–100
   risk-signal score, level (Fewer signals / Verify carefully / High caution /
   Very high caution), per-signal explanation, verification checklist.
 - Signals: fee before joining (+30), personal UPI/QR (+20),
@@ -182,11 +206,13 @@ current-problem-project/
   public/privacy.html / terms.html / about.html — trust pages
   public/manifest.webmanifest + sw.js + icon.svg/png — installable PWA shell
   public/robots.txt + sitemap.xml — SEO
+  public/i18n.js     Language — shared English/Tamil dictionary (browser + server)
   public/app.js      Frontend — vanilla JS, textContent-only rendering (no innerHTML)
   public/styles.css  Frontend — DESIGN.md tokens as CSS variables, mobile-first
   test/api.test.js   Testing — SQLite suite: logic, API, auth, moderation, CRUD, export
   test/postgres.test.js Testing — Postgres suite via pg-mem (no cloud account needed)
   test/realworld.test.js Testing — trust pages, PWA/SEO, headers, feedback, rate limit
+  test/language.test.js Testing — EN/TA completeness, switcher, Tanglish audit, TA check
   render.yaml        Deploy — Render Blueprint (Neon DATABASE_URL via dashboard)
   Dockerfile         Deploy — production image, npm ci --omit=dev
   DEPLOY.md          Deploy — Tanglish Neon + Render free-route guide
@@ -251,15 +277,18 @@ first start, then register/login normally. Never commit a real `.env`.
 npm test
 ```
 
-Result on 23 Dec 2026 (real-world upgrade): **34 tests, 34 pass, 0 fail**
+Result on 23 Dec 2026 (language upgrade): **43 tests, 43 pass, 0 fail**
 — SQLite suite 20/20 (`npm run test:sqlite`) + Postgres suite 6/6
 (`npm run test:postgres`, pg-mem in-process Postgres) + real-world suite
 8/8 (`npm run test:realworld`: trust pages, share/PWA/SEO files, security
-headers, feedback submit/redact/admin/delete, validation, rate-limit 429).
+headers, feedback submit/redact/admin/delete, validation, rate-limit 429)
++ language suite 9/9 (`npm run test:language`: EN/TA key completeness,
+Tamil-script check, Tanglish audit, switcher, guest check/samples/errors/
+feedback in both languages).
 Production smoke locally (`NODE_ENV=production`, PORT): health, home,
 privacy/terms/about, manifest, service worker, robots, sitemap, icon all
 200; HSTS + CSP present; guest check scored correctly.
-Covered: scoring logic (incl. critical override, Tanglish negation),
+Covered: scoring logic (incl. critical override, negation, Tamil-script samples),
 health/homepage/CSP/seed data, guest check, wrong input (400/413/415),
 cross-site Origin block, register validation + duplicate email, login/logout,
 guest/non-admin rejection (401/403), full flow (register → check → history →
@@ -293,8 +322,8 @@ connection string into Render himself, and approves deploy.
 
 ## Next decision for Sreejith
 
-Approve push + deploy of this upgrade to the live Render service (see
-DEPLOY.md "Upgrade deploy"), then phone-test: first-open wake banner,
-WhatsApp share, install prompt, feedback, privacy/terms/about. Optional:
-publish a public contact email for the About page (feedback form is the
-contact route until then).
+Approve push + deploy of these upgrades to the live Render service (see
+DEPLOY.md "Upgrade deploy"), then phone-test: English/தமிழ் switcher,
+first-open wake banner, WhatsApp share, install prompt, feedback,
+privacy/terms/about. Optional: publish a public contact email for the
+About page (feedback form is the contact route until then).

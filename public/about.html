@@ -4,52 +4,51 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>About — CodeQor — OfferCheck by CodeQor</title>
-  <meta name="description" content="OfferCheck by CodeQor: students fee trap-la maataama iruka oru simple checker.">
+  <meta name="description" content="OfferCheck by CodeQor: a simple checker that helps students avoid fee traps.">
   <meta name="theme-color" content="#2456d6">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/styles.css">
 </head>
-<body>
-  <a class="skipLink" href="#main">Content-ku po</a>
+<body data-title-key="title.about" data-meta-key="meta.about">
+  <a class="skipLink" href="#main" data-i18n="skip.content">Skip to content</a>
   <header class="hero">
-    <p class="brand"><a class="brandLink" href="/">OfferCheck <span>by CodeQor</span></a></p>
-    <h1>About — CodeQor</h1>
+    <div class="heroTop">
+      <p class="brand"><a class="brandLink" href="/">OfferCheck <span data-i18n="brand.by">by CodeQor</span></a></p>
+      <div class="langSwitch" role="group" data-i18n-aria="lang.label" aria-label="Language">
+        <button type="button" class="btn small light" data-lang-btn="en" aria-pressed="true">English</button>
+        <button type="button" class="btn small light" data-lang-btn="ta" aria-pressed="false" lang="ta">தமிழ்</button>
+      </div>
+    </div>
+    <h1 data-i18n="about.h1">About — CodeQor</h1>
   </header>
   <main id="main">
-
     <section class="card">
-      <h2>OfferCheck enna?</h2>
-      <p>Students-ku "mandatory internship — fee pay pannu — final day" madhiri
-        messages varudhu. Adhu genuine-a, honest paid course-a, illa fee trap-a nu
-        theriyama pay panniduranga. OfferCheck andha message-a paste panna
-        <strong>risk signals + verify panna vendiya steps</strong> simple Tanglish-la sollum.</p>
-      <h3>Enga rule</h3>
+      <h2 data-i18n="about.whatTitle">What is OfferCheck?</h2>
+      <p data-i18n="about.whatBody">Students receive messages like &quot;mandatory internship — pay a fee — final day&quot;. Without knowing whether it is genuine, an honestly labelled paid course, or a fee trap, they pay. Paste that message into OfferCheck and it shows the risk signals and verification steps in simple English or Tamil.</p>
+      <h3 data-i18n="about.ruleTitle">Our rules</h3>
       <ul>
-        <li>Endha company-yum "scam" nu sollamattom — signals dhaan check pannuvom.</li>
-        <li>Guest check free, login theva illa. Message save aagadhu.</li>
-        <li>Already pay pannavangaluku rescue steps (1930, cybercrime.gov.in, bank).</li>
+        <li data-i18n="about.rule1">We never label any company a &quot;scam&quot; — we only check signals.</li>
+        <li data-i18n="about.rule2">Guest checking is free and needs no login. Your message is not saved.</li>
+        <li data-i18n="about.rule3">Rescue steps for those who already paid (1930, cybercrime.gov.in, bank).</li>
       </ul>
-      <h3>CodeQor</h3>
-      <p>CodeQor Sreejith-oda brand — students-ku real problem solve pandra simple
-        tools build pandrom. OfferCheck adhu-la onnu.</p>
-      <h3>Contact / feedback</h3>
-      <p>Result wrong-a theriyudha? Suggestion iruka? Problem vandhucha?
-        <a href="/#feedback"><strong>Feedback form</strong></a> vazhiya sollu.
-        Personal details (phone, OTP, bank) poda dha. Feedback-la email/phone
-        irundha automatic-a remove aagidum, adhaala reply anupa mudiyadhu —
-        aana ovvoru feedback-um admin review pannuvanga.</p>
-      <p><a class="btn primary" href="/">Offer check pannu</a></p>
+      <h3 data-i18n="about.codeqorTitle">CodeQor</h3>
+      <p data-i18n="about.codeqorBody">CodeQor is Sreejith&#x27;s brand — we build simple tools that solve real problems for students. OfferCheck is one of them.</p>
+      <h3 data-i18n="about.contactTitle">Contact / feedback</h3>
+      <p><span data-i18n="about.contactBefore">Does a result look wrong? Do you have a suggestion? Did something go wrong? Tell us through the</span> <a href="/#feedback"><strong data-i18n="about.contactLink">feedback form</strong></a> <span data-i18n="about.contactAfter">. Do not enter personal details (phone, OTP, bank). Any email or phone number in feedback is removed automatically, so we cannot reply — but an admin reviews every feedback message.</span></p>
+      <p><a class="btn primary" href="/" data-i18n="about.cta">Check an offer</a></p>
     </section>
   </main>
   <footer>
-    <nav class="footerNav" aria-label="Trust pages">
-      <a href="/">Checker</a> · <a href="/privacy">Privacy</a> ·
-      <a href="/terms">Terms / Disclaimer</a> · <a href="/about">About CodeQor</a> ·
-      <a href="/#feedback">Feedback</a>
+    <nav class="footerNav" data-i18n-aria="footer.trustAria" aria-label="Trust pages">
+      <a href="/" data-i18n="footer.checker">Checker</a> ·
+      <a href="/privacy" data-i18n="footer.privacy">Privacy</a> ·
+      <a href="/terms" data-i18n="footer.terms">Terms / Disclaimer</a> ·
+      <a href="/about" data-i18n="footer.about">About CodeQor</a> ·
+      <a href="/#feedback" data-i18n="footer.feedback">Feedback</a>
     </nav>
-    <p>OfferCheck by CodeQor — risk signals checker dhaan. Idhu legal advice illa,
-      company verdict illa. Endha company-yum "scam" nu solladhu.</p>
+    <p data-i18n="footer.text">OfferCheck by CodeQor — a risk-signal checker only. It is not legal advice and not a verdict on any company. It never labels any company a &quot;scam&quot;. Checking needs the server; the first open can take a little time.</p>
   </footer>
+  <script src="/i18n.js"></script>
 </body>
 </html>

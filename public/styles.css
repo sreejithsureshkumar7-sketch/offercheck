@@ -207,3 +207,8 @@ a:focus-visible, summary:focus-visible { outline: 3px solid var(--brand); outlin
   html { scroll-behavior: auto; }
   .btn:active { transform: none; }
 }
+
+/* Language switcher — English | தமிழ் only (DESIGN.md §13) */
+.heroTop { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.langSwitch { display: flex; gap: 8px; flex-wrap: wrap; }
+.langSwitch .btn[aria-pressed="true"] { background: #fff; color: var(--brand-dark); border-color: #fff; }

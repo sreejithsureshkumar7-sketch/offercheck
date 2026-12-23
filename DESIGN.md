@@ -21,11 +21,9 @@ change from the current CSS and why.
    phone, often from a WhatsApp forward, often under a "final day" deadline.
    The checker is reachable with zero scrolling past marketing. No account is
    ever required to check a message.
-2. **Tanglish-friendly simple English.** Short sentences, familiar words
-   ("Pay panna munnadi, check pannu"), one idea per line. English terms that
-   students already know (fee, internship, selected) stay in English. Never
-   formal/legal English. Headings are actions, not nouns ("Offer message
-   check pannu", not "Offer Analysis").
+2. **English or Tamil (Tamil script) only — see §13.** Short sentences,
+   familiar words, one idea per line. No Tanglish (romanised Tamil) anywhere
+   user-visible. Headings are actions, not nouns.
 3. **Trust through honesty, not fear.** The score is *risk signals in the
    message*, never a verdict on a company. Copy never says "scam", "fraud",
    "fake company" about any named company. Level words are caution words:
@@ -698,8 +696,8 @@ below 13px; images none required. Test widths: **360, 390, 768, 1280**.
       support or plain buttons (buttons acceptable if labelled).
 - [ ] Zoom/text scaling: layout survives 200% zoom at 360px (no clipped
       buttons, no horizontal scroll); inputs 16px (no iOS auto-zoom).
-- [ ] Language: `<html lang="en">` (Tanglish is romanised; keep `en`).
-      Page `<title>` updates per view ("Login — OfferCheck", etc.).
+- [ ] Language: English / தமிழ் only (§13); `<html lang>` follows the
+      selected language (`en` / `ta`).
 - [ ] Headings: one H1 per screen, H2 card titles, no skipped levels.
 
 ---
@@ -883,9 +881,9 @@ build to it; Testing verifies §12.9. No push/deploy without owner approval.
   no raw message, admin can read/delete. Additive DB table `feedback`
   (schema v3) — existing Neon data untouched.
 
-### 12.8 Copy rules (unchanged)
-Tanglish + simple English, calm, no "scam" verdict on any company, fair
-to honest paid courses, privacy stated before every save.
+### 12.8 Copy rules
+Calm, no "scam" verdict on any company, fair to honest paid courses,
+privacy stated before every save. Language rules are superseded by §13.
 
 ### 12.9 Verification checklist (Testing)
 - [ ] `/`, `/privacy`, `/terms`, `/about`, manifest, service worker,
@@ -897,3 +895,62 @@ to honest paid courses, privacy stated before every save.
 - [ ] Production boot locally (`NODE_ENV=production`, PORT) + curl
       health/home/pages; no secrets/db/node_modules tracked or zipped.
 - [ ] Phone visual check remains owner's — never claimed by the team.
+
+---
+
+## 13. Language design — English and Tamil only (23 Dec 2026, night)
+
+Owner instruction: full English and Tamil only, no Tanglish, no other
+language. Change ONLY language; no feature or design changes beyond this
+section. This section supersedes every Tanglish copy example in §1–§12
+(those wireframes stay as historical layout reference only).
+
+### 13.1 Switcher
+- Exactly two options, labelled in their own language: **English | தமிழ்**.
+  No Tanglish option, no third language, no flags.
+- Placement: top of the hero on every page (home, Privacy, Terms, About),
+  beside/above the account actions, reachable without scrolling. Same pill
+  buttons as the nav (48px tap targets); the selected language is shown
+  filled + `aria-pressed="true"`, never by colour alone.
+- Switching is instant, in place: no reload, no lost form input, no lost
+  result. Dynamic lists and any shown result re-render in the new language;
+  transient status messages clear instead of staying in the old language.
+
+### 13.2 Default and memory
+- First visit: Tamil if the browser language starts with `ta`, otherwise
+  English. English is the static default in the HTML/meta (first paint,
+  no-JS, search/share previews).
+- The user's choice is remembered on the device (`localStorage`,
+  `offercheck-lang` = `en` or `ta` only) and wins over the browser
+  language on later visits, on every page including trust pages.
+- `<html lang>`, page title and meta description follow the selection.
+
+### 13.3 Coverage — every user-visible string
+- All screens, buttons, forms, placeholders, aria labels, errors,
+  empty/loading/offline/wake-up states, Privacy/Terms/About, feedback,
+  admin labels, share text, verification templates, samples and
+  meta/title (where the browser allows) exist in both languages from one
+  shared dictionary (`public/i18n.js`), also used by the server.
+- Server-generated check text (signal titles/reasons, verification
+  checklist, score explanation, level labels, disclaimer) and server
+  error/success messages respect the selected language (client sends it;
+  API also accepts `lang` in body/query or `Accept-Language`).
+- Saved history/reports re-render labels in the selected language from
+  their stored signal ids, so old data is not stuck in one language.
+  User-written content (company name, summary, feedback) is shown as
+  written — it is the user's words, not app language.
+- Fairness rule in both languages: the app never labels any company a
+  scam; it reports risk signals in the message and verification steps.
+- Proper nouns stay as-is in both languages (OfferCheck, CodeQor, UPI,
+  WhatsApp, AICTE, MCA, PIB, cybercrime.gov.in, 1930). Numbers keep
+  Western digits. Dates use `en-IN` / `ta-IN` locale formatting.
+- Detecting signals inside a pasted message is input handling, not app
+  language: English and Tamil-script offer messages are detected;
+  the app itself never replies in Tanglish.
+
+### 13.4 Verification
+- Automated language audit test: EN/TA dictionary key completeness,
+  switcher has exactly English + தமிழ், and no Tanglish markers in
+  `public/` or server messages.
+- Guest check, samples, share summary and feedback verified in both
+  languages; full test suite green; production smoke in both languages.

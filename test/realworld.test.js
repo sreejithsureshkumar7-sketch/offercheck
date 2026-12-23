@@ -45,8 +45,8 @@ const post = (p, body, opts = {}) => req('POST', p, { body, ...opts });
 
 test('trust pages serve with fairness + privacy copy', async () => {
   for (const [pathName, needle] of [
-    ['/privacy', 'save aagadhu'],
-    ['/terms', 'legal advice illa'],
+    ['/privacy', 'is not saved'],
+    ['/terms', 'not legal advice'],
     ['/about', 'CodeQor'],
   ]) {
     const r = await req('GET', pathName);
@@ -64,10 +64,10 @@ test('homepage has share meta, PWA links, wake/offline + feedback UI', async () 
   for (const needle of [
     'name="description"', 'property="og:title"', 'property="og:image"',
     'rel="manifest"', 'rel="icon"', 'id="wakeBanner"', 'id="offlineBanner"',
-    'first open konjam time aagum', 'id="shareWhatsAppBtn"', 'id="copyResultBtn"',
-    'Result wrong-a?', 'id="sendGeneralFeedbackBtn"', 'Score eppadi varudhu?',
+    'server is waking up', 'id="shareWhatsAppBtn"', 'id="copyResultBtn"',
+    'Is this result wrong?', 'id="sendGeneralFeedbackBtn"', 'How is the score calculated?',
     'internship.aicte-india.org', 'cybercrime.gov.in', 'id="sampleCritical"',
-    'id="installBtn"', 'Message paste pannu',
+    'id="installBtn"', 'Paste the message',
   ]) assert.ok(r.data.raw.includes(needle), needle);
 });
 

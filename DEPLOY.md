@@ -3,8 +3,9 @@
 Status: **live** — https://offercheck-codeqor.onrender.com (Sreejith himself
 deployed 23 Dec 2026, Neon + Render free). The real-world upgrade
 (privacy/terms/about, PWA, share, feedback, security — README/DESIGN §12)
-is built + tested locally, **not pushed/deployed yet**. Owner approval
-venum push/deploy panna.
+and the English/Tamil language upgrade (DESIGN §13; no database change,
+schema stays v3) are built + tested locally, **not pushed/deployed yet**.
+Owner approval is required before push/deploy.
 
 ## Upgrade deploy (approval apram mattum)
 
