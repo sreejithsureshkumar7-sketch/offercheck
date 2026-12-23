@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OfferCheck — Pay panna munnadi check pannu</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skipLink" href="#checker">Checker-ku po</a>
+  <header class="hero">
+    <p class="brand">OfferCheck <span>by CodeQor</span></p>
+    <h1>Pay panna munnadi, check pannu.</h1>
+    <p class="sub">Internship / training offer message vandhucha? Fee, "mandatory", "final day" nu solrangala?
+      Message paste pannu — risk signals + verify panna vendiya steps simple-a sollum.
+      Idhu company-a "scam" nu solladhu; signals dhaan check pannum.</p>
+    <nav class="topNav" aria-label="Account">
+      <span id="authStatus">Guest mode — login pannama check panna mudiyum</span>
+      <span class="navBtns">
+        <button type="button" id="navLoginBtn" class="btn small light">Login</button>
+        <button type="button" id="navRegisterBtn" class="btn small light">Register</button>
+        <button type="button" id="navDashboardBtn" class="btn small light hidden">My Dashboard</button>
+        <button type="button" id="navAdminBtn" class="btn small light hidden">Admin</button>
+        <button type="button" id="logoutBtn" class="btn small light hidden">Logout</button>
+      </span>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card hidden" id="authCard">
+      <h2 id="authTitle">Login</h2>
+      <form id="authForm" novalidate>
+        <div id="nameRow" class="hidden">
+          <label for="authName">Name</label>
+          <input id="authName" type="text" maxlength="60" autocomplete="name" placeholder="Un name">
+        </div>
+        <label for="authEmail">Email</label>
+        <input id="authEmail" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com">
+        <label for="authPassword">Password (minimum 8 characters)</label>
+        <input id="authPassword" type="password" maxlength="128" autocomplete="current-password" placeholder="Password">
+        <p id="authError" class="error" role="alert"></p>
+        <button type="submit" id="authSubmitBtn" class="btn primary">Login</button>
+        <button type="button" id="authSwitchBtn" class="btn ghost">Account illa? Register pannu</button>
+        <button type="button" id="authCloseBtn" class="btn ghost">Close</button>
+      </form>
+      <p class="hint">Login panna, check history + un reports dashboard-la save aagum.
+        Guest-a check pannalum work aagum, history save aagadhu.</p>
+    </section>
+
+    <section class="card hidden" id="dashboardCard">
+      <h2>My Dashboard</h2>
+      <p id="dashboardHello" class="hint"></p>
+      <h3>En check history</h3>
+      <ul id="historyList" class="reports"></ul>
+      <p id="historyEmpty" class="hint"></p>
+      <h3>En reports</h3>
+      <ul id="myReportList" class="reports"></ul>
+      <p id="myReportEmpty" class="hint"></p>
+
+      <div id="editReportBox" class="saveBox hidden">
+        <h3>Report edit pannu</h3>
+        <label for="editCompany">Company name</label>
+        <input id="editCompany" type="text" maxlength="80">
+        <label for="editCategory">Type</label>
+        <select id="editCategory">
+          <option value="internship">Internship</option>
+          <option value="training">Training</option>
+          <option value="job">Job</option>
+          <option value="course">Course</option>
+          <option value="other">Other</option>
+        </select>
+        <label for="editSummary">Short summary</label>
+        <input id="editSummary" type="text" maxlength="500">
+        <button type="button" id="editSaveBtn" class="btn">Save changes</button>
+        <button type="button" id="editCancelBtn" class="btn ghost">Cancel</button>
+        <p id="editMsg" class="hint" role="status"></p>
+      </div>
+
+      <div class="saveBox">
+        <h3>Account settings</h3>
+        <label for="currentPassword">Current password</label>
+        <input id="currentPassword" type="password" maxlength="128" autocomplete="current-password">
+        <label for="newPassword">New password (minimum 8 characters)</label>
+        <input id="newPassword" type="password" maxlength="128" autocomplete="new-password">
+        <button type="button" id="changePasswordBtn" class="btn">Password change pannu</button>
+        <button type="button" id="exportMyDataBtn" class="btn ghost">En data export (JSON)</button>
+        <p id="accountMsg" class="hint" role="status"></p>
+        <h3>Account delete</h3>
+        <p class="hint">Account delete panna history delete aagum, reports anonymous aagidum. Confirm panna password podu.</p>
+        <label for="deletePassword">Password</label>
+        <input id="deletePassword" type="password" maxlength="128" autocomplete="current-password">
+        <button type="button" id="deleteAccountBtn" class="btn dangerBtn">Account delete pannu</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="adminCard">
+      <h2>Admin — Report moderation</h2>
+      <p class="hint">Pending reports review panni approve / reject pannu. Approved reports dhaan public list-la varum.</p>
+      <div id="adminStats" class="stats"></div>
+      <form id="adminFilterForm" class="searchRow">
+        <input id="adminQ" type="search" placeholder="Company / summary search" aria-label="Search admin reports">
+        <select id="adminStatus" aria-label="Status filter">
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+          <option value="all">All</option>
+        </select>
+        <button type="submit" class="btn">Search</button>
+      </form>
+      <ul id="adminReportList" class="reports"></ul>
+      <p id="adminEmpty" class="hint"></p>
+      <h3>Registered users</h3>
+      <ul id="adminUserList" class="reports"></ul>
+    </section>
+    <section class="card" id="checker">
+      <h2>1. Offer message check pannu</h2>
+      <label for="message">Offer message paste pannu (name, phone number remove pannidu)</label>
+      <textarea id="message" rows="6" maxlength="5000"
+        placeholder="Example: Congratulations, you are selected. Mandatory training. Registration fee Rs 1594. Final day to pay..."></textarea>
+      <p class="hint"><span id="charCount">0</span>/5000 characters. Check panna message save aagadhu.</p>
+
+      <div class="samples">
+        <button type="button" id="sampleRisky" class="btn ghost">Sample: fee + final day message</button>
+        <button type="button" id="sampleSafe" class="btn ghost">Sample: normal offer</button>
+        <button type="button" id="clearBtn" class="btn ghost">Clear</button>
+      </div>
+
+      <fieldset>
+        <legend>Message-la illaama, unakku theriyum-na tick pannu</legend>
+        <label class="check"><input type="checkbox" data-answer="feeAsked"> Fee ketanga (registration / training / certificate / deposit)</label>
+        <label class="check"><input type="checkbox" data-answer="personalPayment"> Personal UPI / QR / GPay-la pay panna sonnanga</label>
+        <label class="check"><input type="checkbox" data-answer="mandatoryOrSelected"> "Mandatory" / apply pannama "selected" sonnanga</label>
+        <label class="check"><input type="checkbox" data-answer="urgency"> "Final day" / ippove pay panna pressure</label>
+        <label class="check"><input type="checkbox" data-answer="guaranteedOrHighStipend"> Guaranteed job / romba adhiga stipend promise</label>
+        <label class="check"><input type="checkbox" data-answer="unofficialContact"> WhatsApp / Telegram / Gmail mattum dhaan contact</label>
+        <label class="check"><input type="checkbox" data-answer="noOfficialPresence"> Company official website / address kandupudikka mudiyala</label>
+        <label class="check"><input type="checkbox" data-answer="vagueRole"> Enna work, evlo naal — clear-a sollala</label>
+        <label class="check"><input type="checkbox" data-answer="collegeNameClaim"> College / government / institute name use pannirukanga</label>
+        <label class="check"><input type="checkbox" data-answer="sensitiveDetailsAsked"> OTP / password / bank / Aadhaar / PAN ketanga</label>
+        <label class="check"><input type="checkbox" data-answer="installAppAsked"> APK / AnyDesk madhiri app install panna sonnanga</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Nalla signals (risk kammi pannum)</legend>
+        <label class="check"><input type="checkbox" data-answer="officialDomain"> Official company domain email-la irundhu vandhuchu</label>
+        <label class="check"><input type="checkbox" data-answer="collegeConfirmed"> College staff / placement cell confirm pannitanga</label>
+        <label class="check"><input type="checkbox" data-answer="noFeeStated"> "No fee" nu clear-a sollirukanga</label>
+      </fieldset>
+
+      <button type="button" id="checkBtn" class="btn primary">Check pannu</button>
+      <p id="checkError" class="error" role="alert"></p>
+    </section>
+
+    <section class="card hidden" id="resultCard" aria-live="polite">
+      <h2>2. Result</h2>
+      <div class="scoreRow">
+        <div class="scoreCircle"><span id="scoreNum">0</span><small>/100</small></div>
+        <div>
+          <p id="levelLabel" class="level"></p>
+          <p class="hint">Score = message-la irukura risk signals oda total. Company pathina verdict illa.</p>
+        </div>
+      </div>
+      <div class="meter" role="meter" aria-label="Risk signal score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="meterFill"></div></div>
+      <h3>Signals found</h3>
+      <ul id="signalList" class="signals"></ul>
+      <h3>Verify panna vendiya steps</h3>
+      <ol id="checklist"></ol>
+      <p id="disclaimer" class="hint"></p>
+      <p id="historyNote" class="hint"></p>
+
+      <div class="saveBox">
+        <h3>Anonymous report save pannalama? (optional)</h3>
+        <p class="hint">Message save aagadhu. Signals + score mattum save aagum. Name/phone save aagadhu.
+          Report admin review apram dhaan public list-la varum, "user-reported, unverified" nu dhaan kaatum.</p>
+        <label for="companyLabel">Company name (optional, theriyum-na mattum)</label>
+        <input id="companyLabel" type="text" maxlength="80" placeholder="Example: ABC Training">
+        <label for="category">Type</label>
+        <select id="category">
+          <option value="internship">Internship</option>
+          <option value="training">Training</option>
+          <option value="job">Job</option>
+          <option value="course">Course</option>
+          <option value="other">Other</option>
+        </select>
+        <label for="summary">Short summary (optional, personal details poda dha)</label>
+        <input id="summary" type="text" maxlength="500" placeholder="Example: Fee Rs 1500 ketanga, final day sonnanga">
+        <button type="button" id="saveBtn" class="btn">Anonymous report save pannu</button>
+        <p id="saveMsg" class="hint" role="status"></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Company-ku anupura verification message</h2>
+      <p class="hint">Copy panni anupu. Genuine company answer pannum; pressure mattum pandravanga answer panna maattanga.</p>
+      <textarea id="templateCompany" rows="7" readonly>Vanakkam, unga internship/training offer pathi confirm panna virumburen.
+1) Idhu internship-a, illa paid course-a? Total fee evlo, adhu enna cover pannum?
+2) Unga official company website address enna? Indha role anga list aagiruka?
+3) Official company domain email-la irundhu offer details anupa mudiyuma?
+4) En college placement cell confirm panna apram dhaan naan decide pannuven. Adhu ok-va?
+Nandri.</textarea>
+      <button type="button" class="btn ghost copyBtn" data-copy="templateCompany">Copy message</button>
+
+      <h3>Placement cell / HOD-ku kekura message</h3>
+      <textarea id="templateCollege" rows="5" readonly>Vanakkam Mam/Sir, enakku oru internship/training offer message vandhiruku. Adhula fee kekuranga, college name-um use pannirukanga. Idhu namma college vazhiya vandhadha? Naan pay panna munnadi unga confirmation venum. Message screenshot attach panniruken. Nandri.</textarea>
+      <button type="button" class="btn ghost copyBtn" data-copy="templateCollege">Copy message</button>
+      <p id="copyMsg" class="hint" role="status"></p>
+    </section>
+
+    <section class="card">
+      <h2>4. Students report panna patterns</h2>
+      <div id="stats" class="stats"></div>
+      <form id="searchForm" class="searchRow">
+        <input id="searchQ" type="search" placeholder="Company / summary search" aria-label="Search reports">
+        <select id="searchRisk" aria-label="Risk filter">
+          <option value="">All risk levels</option>
+          <option value="fewer">Fewer signals</option>
+          <option value="verify">Verify carefully</option>
+          <option value="high">High caution</option>
+          <option value="very_high">Very high caution</option>
+        </select>
+        <button type="submit" class="btn">Search</button>
+      </form>
+      <ul id="reportList" class="reports"></ul>
+      <p id="reportEmpty" class="hint"></p>
+      <button type="button" id="loadMoreBtn" class="btn ghost hidden">Load more reports</button>
+      <button type="button" id="exportCsvBtn" class="btn ghost">Approved reports export (CSV)</button>
+    </section>
+
+    <section class="card danger">
+      <h2>Already pay pannitiya?</h2>
+      <ol>
+        <li>Udane <a href="tel:1930"><strong>1930</strong></a> cyber helpline-ku call pannu (seekiram call panna money freeze panna chance adhigam).</li>
+        <li><strong>cybercrime.gov.in</strong>-la report pannu.</li>
+        <li>Un bank-ku solli transaction dispute / freeze keku.</li>
+        <li>Screenshots, UPI ID, transaction ID, chat ellame save pannu. Delete pannadha.</li>
+        <li>College placement cell / HOD-ku sollu — vera students-a kaapatha mudiyum.</li>
+      </ol>
+      <p class="hint">Genuine free route: AICTE National Internship Portal-la registration, application, certificate ellame free.
+        Anga apply panna fee kekuravanga pathi AICTE warning kuduthiruku.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>OfferCheck by CodeQor — complete project, deploy-ready. Publish/deploy panna Sreejith approval venum.
+      Idhu risk signals checker dhaan — legal advice illa, company verdict illa.</p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

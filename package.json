@@ -1,0 +1,21 @@
+{
+  "description": "OfferCheck by CodeQor \u2014 complete internship/training offer risk-signal checker for students. SQLite local, cloud Postgres (Neon) when DATABASE_URL is set.",
+  "engines": {
+    "node": ">=22"
+  },
+  "name": "offercheck",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/api.test.js test/postgres.test.js",
+    "test:sqlite": "node --test test/api.test.js",
+    "test:postgres": "node --test test/postgres.test.js"
+  },
+  "version": "1.0.0",
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "pg-mem": "^3.0.14"
+  }
+}

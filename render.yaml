@@ -1,0 +1,35 @@
+# OfferCheck — Render Blueprint, cloud-database free route (not yet deployed)
+# Owner Sreejith chose: "Cloud database free route ready pannu, data safe".
+# Database lives in Neon Postgres (free), NOT on Render's filesystem, so
+# accounts / saved checks / reports survive Render free sleep, restart and
+# redeploy. Render free still sleeps after ~15 min idle (first open ~1 min).
+# Owner approval required before creating the service.
+services:
+  - type: web
+    name: offercheck-codeqor
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SEED_SAMPLE_DATA
+        value: "false"
+      - key: SESSION_DAYS
+        value: "7"
+      # Set these yourself in the Render dashboard — never in chat or GitHub:
+      # DATABASE_URL = Neon POOLED connection string (host contains "-pooler")
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_NAME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
