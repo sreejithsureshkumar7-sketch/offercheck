@@ -3,8 +3,8 @@
 // API responses are never cached: checking needs the server, and the UI
 // says so honestly when offline.
 const CACHE = 'offercheck-shell-v3';
-const SHELL = ['/', '/privacy', '/terms', '/about', '/styles.css', '/i18n.js', '/app.js',
-  '/icon.svg', '/icon-192.png', '/manifest.webmanifest'];
+const SHELL = ['./', 'privacy.html', 'terms.html', 'about.html', 'styles.css', 'i18n.js', 'app.js',
+  'icon.svg', 'icon-192.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -31,7 +31,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE).then((c) => c.put(event.request, copy));
           return res;
         })
-        .catch(() => caches.match(event.request).then((hit) => hit || caches.match('/')))
+        .catch(() => caches.match(event.request).then((hit) => hit || caches.match('./')))
     );
     return;
   }

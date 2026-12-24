@@ -678,7 +678,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('installBtn').classList.add('hidden');
   });
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(() => { /* shell cache optional */ });
+    navigator.serviceWorker.register('sw.js').catch(() => { /* shell cache optional */ });
   }
 
   updateCount();
